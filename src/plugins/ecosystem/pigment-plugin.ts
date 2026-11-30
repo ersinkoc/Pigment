@@ -1,5 +1,4 @@
 import type { Plugin, PigmentPluginOptions, ThemePreset } from '../../types.js';
-import type { Kernel } from '@oxog/types';
 import type { KernelInstance } from '@oxog/plugin';
 import { THEME_PRESETS } from '../../constants.js';
 import { hexToRgb } from '../../utils/hex-to-rgb.js';
@@ -37,7 +36,7 @@ export function pigmentPlugin<TContext = unknown>(options?: PigmentPluginOptions
       const pigment = createPigment({ level });
 
       // Extend kernel with pigment instance
-      (k as any).pigment = pigment;
+      Object.assign(k, { pigment });
 
       k.updateContext({
         ecosystem: {

@@ -1,4 +1,4 @@
-import type { Plugin as OxogPlugin, Kernel as OxogKernel, MaybePromise, Unsubscribe } from '@oxog/types';
+import type { Plugin as OxogPlugin, Kernel as OxogKernel } from '@oxog/types';
 import type { KernelInstance } from '@oxog/plugin';
 
 // Re-export @oxog/types for convenience
@@ -113,6 +113,7 @@ export interface PigmentContext {
   colorSupport: ColorSupport;
   /** Registered styles map */
   styles?: Map<string, StyleFunction>;
+  environment?: { isCI: boolean; noColor: boolean; forceColor: boolean; term: string };
   /** Colors map */
   colors?: {
     foreground: Record<string, number>;

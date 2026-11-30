@@ -38,8 +38,8 @@ export function generateColorCode(name: string, background = false): Style {
     lookupName = 'bg' + normalizedName.charAt(0).toUpperCase() + normalizedName.slice(1);
   }
 
-  const allColors = background ? backgroundColors : foregroundColors;
-  const code = allColors[lookupName as keyof typeof allColors];
+  const allColors: Record<string, number> = background ? backgroundColors : foregroundColors;
+  const code = allColors[lookupName];
 
   if (code === undefined) {
     throw new StyleError(`Unknown color: ${name}`);

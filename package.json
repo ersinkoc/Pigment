@@ -1,23 +1,33 @@
 {
   "name": "@oxog/pigment",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Terminal styling with micro-kernel plugin architecture, Chalk compatibility, and full @oxog ecosystem integration",
   "type": "module",
-  "main": "./dist/index.js",
-  "module": "./dist/index.mjs",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.js",
-      "default": "./dist/index.mjs"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      },
+      "default": "./dist/index.js"
     },
     "./plugins": {
-      "types": "./dist/plugins.d.ts",
-      "import": "./dist/plugins.mjs",
-      "require": "./dist/plugins.js",
-      "default": "./dist/plugins.mjs"
+      "import": {
+        "types": "./dist/plugins/index.d.ts",
+        "default": "./dist/plugins/index.js"
+      },
+      "require": {
+        "types": "./dist/plugins/index.d.cts",
+        "default": "./dist/plugins/index.cjs"
+      },
+      "default": "./dist/plugins/index.js"
     }
   },
   "files": [
@@ -31,11 +41,13 @@
     "test": "vitest",
     "test:coverage": "vitest --coverage",
     "test:ui": "vitest --ui",
-    "lint": "eslint --ext .ts,.tsx",
-    "lint:fix": "eslint --ext .ts,.tsx --fix",
+    "lint": "eslint src --max-warnings=0",
+    "lint:fix": "npm run lint -- --fix",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md}\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:package": "node scripts/check-package.mjs",
+    "prepublishOnly": "npm run lint && npm run typecheck && npm run test:coverage -- --run && npm run build && npm run test:package"
   },
   "keywords": [
     "chalk",
@@ -51,7 +63,7 @@
     "micro-kernel",
     "oxog"
   ],
-  "author": "Ersin Koç",
+  "author": "Ersin Ko\u00e7",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -69,12 +81,14 @@
     "@oxog/types": "^1.0.1"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "@types/node": "^20.0.0",
     "@vitest/coverage-v8": "^2.0.0",
-    "eslint": "^9.0.0",
+    "eslint": "10.16.0",
     "prettier": "^3.0.0",
     "tsup": "^8.0.0",
     "typescript": "^5.0.0",
+    "typescript-eslint": "8.74.0",
     "vitest": "^2.0.0"
   },
   "publishConfig": {

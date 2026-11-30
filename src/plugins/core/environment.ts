@@ -39,11 +39,11 @@ export function environmentPlugin(): Plugin<PigmentContext> {
           term: process.env.TERM ?? ''
         }
         // Don't overwrite colorSupport - it was already set in factory with the correct level
-      } as Partial<PigmentContext>);
+      });
 
       k.on('environment:check', () => {
         const ctx = k.getContext();
-        const env = (ctx as any).environment;
+        const env = ctx.environment;
 
         if (env?.noColor) {
           return { level: 0 as const, enabled: false };

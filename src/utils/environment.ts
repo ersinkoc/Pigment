@@ -1,6 +1,6 @@
 import type { Platform, ColorSupport } from '../types.js';
 import { detectPlatform } from './platform.js';
-import { detectColorSupport, supportsColor } from './color-support.js';
+import { detectColorSupport } from './color-support.js';
 
 export function getEnvironment(): Platform & { colorSupport: ColorSupport } {
   const platform = detectPlatform();

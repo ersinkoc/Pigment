@@ -9,7 +9,7 @@ export default defineConfig({
   clean: true,
   minify: process.env.NODE_ENV === 'production',
   target: 'es2022',
-  external: [],
+  noExternal: ['@oxog/plugin'],
   banner: {
     js: '/**\n * @oxog/pigment - Zero-dependency terminal styling\n * MIT License - https://pigment.oxog.dev\n */'
   }

@@ -82,7 +82,7 @@ export function createPigment(options?: PigmentOptions): Pigment & { builder: Bu
   }
 
   // Initialize kernel (plugins have synchronous install, so init is safe)
-  kernel.init();
+  void kernel.init();
 
   // Wrap with Proxy for chainable API
   const pigment = createProxyPigment(kernel);

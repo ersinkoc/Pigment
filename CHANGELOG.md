@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-11-30
+
+### Fixed
+
+- Point root and plugin exports to the ESM, CommonJS and declaration files actually shipped in the npm archive.
+- Bundle the ES module kernel dependency for CommonJS consumers.
+
+### Changed
+
+- Check lint, types, source coverage and installed package entry points before publication.
+
 ## [1.0.2] - 2026-01-25
 
 ### Fixed

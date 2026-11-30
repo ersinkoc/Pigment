@@ -1,6 +1,5 @@
 import type { Styler } from '../types.js';
 import { applyStyle } from './styler.js';
-import { ANSI_MODIFIERS, ANSI_FOREGROUND_COLORS, ANSI_FOREGROUND_BRIGHT_COLORS, ANSI_BACKGROUND_COLORS, ANSI_BACKGROUND_BRIGHT_COLORS } from '../constants.js';
 
 export const bold: Styler = (text) => applyStyle(text, '\x1b[1m', '\x1b[22m');
 export const dim: Styler = (text) => applyStyle(text, '\x1b[2m', '\x1b[22m');

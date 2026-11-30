@@ -73,7 +73,8 @@ function parseStyleExpression(expression: string, text: string, kernel: PigmentK
   }
 
   if (typeof current === 'function') {
-    return current(text);
+    const style = current as (value: string) => string;
+    return style(text);
   }
 
   return text;

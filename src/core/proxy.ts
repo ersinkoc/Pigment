@@ -1,4 +1,4 @@
-import type { PigmentKernel, Pigment, Style, PigmentContext } from '../types.js';
+import type { PigmentKernel, Pigment, Style } from '../types.js';
 import { generateModifierCode, generateColorCode, generateAnsi256Code, generateRgbCode } from './ansi.js';
 import { MODIFIER_NAMES, COLOR_NAMES, BACKGROUND_COLOR_NAMES, EXTENDED_COLOR_METHODS } from '../constants.js';
 
@@ -27,19 +27,19 @@ export function createProxyPigment(kernel: PigmentKernel, styles: Style[] = []):
         return ctx.colorSupport;
       }
 
-      if (MODIFIER_NAMES.includes(prop as any)) {
+      if (MODIFIER_NAMES.some(name => name === prop)) {
         const modifierStyle = generateModifierCode(prop);
         return createProxyPigment(kernel, [...styles, modifierStyle]);
       }
 
-      if (COLOR_NAMES.includes(prop as any) || BACKGROUND_COLOR_NAMES.includes(prop as any)) {
+      if (COLOR_NAMES.some(name => name === prop) || BACKGROUND_COLOR_NAMES.some(name => name === prop)) {
         const background = prop.startsWith('bg');
         const colorName = background ? prop.slice(2) : prop;
         const colorStyle = generateColorCode(colorName, background);
         return createProxyPigment(kernel, [...styles, colorStyle]);
       }
 
-      if (EXTENDED_COLOR_METHODS.includes(prop as any)) {
+      if (EXTENDED_COLOR_METHODS.some(name => name === prop)) {
         if (prop === 'ansi256' || prop === 'bgAnsi256') {
           return (code: number) => {
             const background = prop === 'bgAnsi256';
@@ -90,10 +90,12 @@ export function createProxyPigment(kernel: PigmentKernel, styles: Style[] = []):
         return (text: string) => (colorSupport.level > 0 ? text : '');
       }
 
-      return target[prop as keyof Pigment];
+      return Reflect.get(target, prop);
     },
 
     apply(_target: Pigment, _thisArg: unknown, argArray: unknown[]): unknown {
+      // The callable builder follows JavaScript string coercion for untyped JS callers.
+      // eslint-disable-next-line @typescript-eslint/no-base-to-string
       const text = String(argArray[0] ?? '');
       return applyStyles(text, styles);
     }
