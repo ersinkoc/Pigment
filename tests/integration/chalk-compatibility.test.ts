@@ -161,9 +161,9 @@ describe('Chalk Compatibility Integration Tests', () => {
       expect(chalk.visible('test')).toBe('test');
     });
 
-    it('should return text unchanged in visible() when level is 0', () => {
+    it('should return an empty string in visible() when level is 0 (like chalk)', () => {
       const chalk = new Chalk({ level: 0 });
-      expect(chalk.visible('test')).toBe('test');
+      expect(chalk.visible('test')).toBe('');
     });
   });
 

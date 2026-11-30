@@ -44,76 +44,37 @@ export function detectColorSupport(overrideLevel?: 0 | 1 | 2 | 3): ColorSupport 
     return cachedColorSupport;
   }
 
-  if (process.env.NO_COLOR) {
-    cachedColorSupport = {
-      level: 0,
-      hasBasic: false,
-      has256: false,
-      has16m: false
-    };
+  const env = process.env;
+  // FORCE_COLOR wins over NO_COLOR, matching Node.js itself.
+  const forced = parseForceColor(env.FORCE_COLOR);
+  if (forced !== undefined) {
+    cachedColorSupport = toColorSupport(forced);
     return cachedColorSupport;
   }
 
-  if (process.env.FORCE_COLOR) {
-    const level = parseInt(process.env.FORCE_COLOR, 10);
-    const clampedLevel = Math.max(0, Math.min(3, level)) as 0 | 1 | 2 | 3;
-    cachedColorSupport = {
-      level: clampedLevel,
-      hasBasic: clampedLevel >= 1,
-      has256: clampedLevel >= 2,
-      has16m: clampedLevel >= 3
-    };
+  if (env.NO_COLOR) {
+    cachedColorSupport = toColorSupport(0);
     return cachedColorSupport;
   }
 
-  if (!hasTTY() && !process.env.CI) {
-    cachedColorSupport = {
-      level: 0,
-      hasBasic: false,
-      has256: false,
-      has16m: false
-    };
+  if ((!hasTTY() && !env.CI) || env.TERM === 'dumb') {
+    cachedColorSupport = toColorSupport(0);
     return cachedColorSupport;
   }
 
-  const term = process.env.TERM ?? '';
-
-  if (term.includes('truecolor') || term.includes('24bit')) {
-    cachedColorSupport = {
-      level: 3,
-      hasBasic: true,
-      has256: true,
-      has16m: true
-    };
+  const term = env.TERM ?? '';
+  const colorTerm = (env.COLORTERM ?? '').toLowerCase();
+  if (colorTerm === 'truecolor' || colorTerm === '24bit' || term.includes('truecolor') || term.includes('24bit')) {
+    cachedColorSupport = toColorSupport(3);
     return cachedColorSupport;
   }
 
   if (term.includes('256color')) {
-    cachedColorSupport = {
-      level: 2,
-      hasBasic: true,
-      has256: true,
-      has16m: false
-    };
+    cachedColorSupport = toColorSupport(2);
     return cachedColorSupport;
   }
 
-  if (process.env.CI) {
-    cachedColorSupport = {
-      level: 1,
-      hasBasic: true,
-      has256: false,
-      has16m: false
-    };
-    return cachedColorSupport;
-  }
-
-  cachedColorSupport = {
-    level: 1,
-    hasBasic: true,
-    has256: false,
-    has16m: false
-  };
+  cachedColorSupport = toColorSupport(1);
   return cachedColorSupport;
 }
 
@@ -127,4 +88,23 @@ export function supportsColor(): ColorSupport {
  */
 export function resetColorSupportCache(): void {
   cachedColorSupport = undefined;
+}
+
+/**
+ * Interprets FORCE_COLOR like Node.js: '', 'true' and unknown values mean
+ * basic colors, 'false' disables colors, numbers select a level (0-3).
+ * Returns undefined when the variable is not set.
+ */
+export function parseForceColor(value: string | undefined): 0 | 1 | 2 | 3 | undefined {
+  if (value === undefined) return undefined;
+  const normalized = value.trim().toLowerCase();
+  if (normalized === '' || normalized === 'true') return 1;
+  if (normalized === 'false') return 0;
+  const level = Number.parseInt(normalized, 10);
+  if (Number.isNaN(level)) return 1;
+  return Math.max(0, Math.min(3, level)) as 0 | 1 | 2 | 3;
+}
+
+function toColorSupport(level: 0 | 1 | 2 | 3): ColorSupport {
+  return { level, hasBasic: level >= 1, has256: level >= 2, has16m: level >= 3 };
 }

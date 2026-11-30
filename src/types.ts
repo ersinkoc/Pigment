@@ -30,6 +30,8 @@ export type Style = {
 };
 
 export type Pigment = {
+  /** Returns the (styled) text when colors are supported, otherwise an empty string */
+  visible: (text: string) => string;
   bold: Pigment;
   dim: Pigment;
   italic: Pigment;

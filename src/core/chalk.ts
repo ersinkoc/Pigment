@@ -182,8 +182,9 @@ export class Chalk {
     return this.pigment.reset(text);
   }
 
+  /** Like chalk: returns the text only when colors are supported, otherwise ''. */
   visible(text: string): string {
-    return this.supportsColor.level > 0 ? text : text;
+    return this.supportsColor.level > 0 ? text : '';
   }
 
   rgb(r: number, g: number, b: number): (text: string) => string {

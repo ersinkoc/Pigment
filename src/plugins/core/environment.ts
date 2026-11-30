@@ -1,5 +1,5 @@
 import type { Plugin, PigmentContext, PigmentKernel } from '../../types.js';
-import { detectColorSupport } from '../../utils/color-support.js';
+import { detectColorSupport, parseForceColor } from '../../utils/color-support.js';
 import { isCI } from '../../utils/platform.js';
 
 /**
@@ -34,7 +34,8 @@ export function environmentPlugin(): Plugin<PigmentContext> {
       k.updateContext({
         environment: {
           isCI: ci,
-          noColor: process.env.NO_COLOR !== undefined,
+          // NO_COLOR only counts when non-empty (no-color.org)
+          noColor: Boolean(process.env.NO_COLOR),
           forceColor: process.env.FORCE_COLOR !== undefined,
           term: process.env.TERM ?? ''
         }
@@ -45,13 +46,14 @@ export function environmentPlugin(): Plugin<PigmentContext> {
         const ctx = k.getContext();
         const env = ctx.environment;
 
-        if (env?.noColor) {
-          return { level: 0 as const, enabled: false };
+        // FORCE_COLOR wins over NO_COLOR, matching Node.js and detectColorSupport().
+        if (env?.forceColor) {
+          const level = parseForceColor(process.env.FORCE_COLOR) ?? 1;
+          return { level, enabled: level > 0 };
         }
 
-        if (env?.forceColor) {
-          const level = parseInt(process.env.FORCE_COLOR ?? '0', 10);
-          return { level: Math.max(0, Math.min(3, level)) as 0 | 1 | 2 | 3, enabled: true };
+        if (env?.noColor) {
+          return { level: 0 as const, enabled: false };
         }
 
         if (ci) {

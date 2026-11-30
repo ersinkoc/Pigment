@@ -6,9 +6,10 @@ describe('Color Support Detection', () => {
   const originalStdout = process.stdout;
 
   beforeEach(() => {
-    // Reset the cached color support
+    // Reset the cached color support and terminal hints from the host shell
     vi.resetModules();
     resetColorSupportCache();
+    delete process.env.COLORTERM;
   });
 
   afterEach(() => {
@@ -358,6 +359,42 @@ describe('Color Support Detection', () => {
       resetColorSupportCache();
       const result2 = detectColorSupport();
       expect(result2.level).toBe(1);
+    });
+  });
+
+  describe('environment rules (Node.js compatible)', () => {
+    const detectWith = async (env: Record<string, string | undefined>) => {
+      vi.resetModules();
+      for (const key of ['NO_COLOR', 'FORCE_COLOR', 'TERM', 'COLORTERM', 'CI']) delete process.env[key];
+      Object.assign(process.env, env);
+      process.env.CI = env.CI ?? 'true';
+      const { detectColorSupport: detect } = await import('../../src/utils/color-support');
+      return detect().level;
+    };
+
+    it.each([
+      ['true', 1],
+      ['', 1],
+      ['false', 0],
+      ['yes', 1],
+      ['2', 2],
+      ['9', 3],
+      ['-1', 0],
+    ])('FORCE_COLOR=%j gives level %i', async (value, level) => {
+      expect(await detectWith({ FORCE_COLOR: value })).toBe(level);
+    });
+
+    it('lets FORCE_COLOR override NO_COLOR', async () => {
+      expect(await detectWith({ NO_COLOR: '1', FORCE_COLOR: '3' })).toBe(3);
+    });
+
+    it('disables colors for TERM=dumb', async () => {
+      expect(await detectWith({ TERM: 'dumb' })).toBe(0);
+    });
+
+    it('detects truecolor from COLORTERM', async () => {
+      expect(await detectWith({ COLORTERM: 'truecolor', TERM: 'xterm' })).toBe(3);
+      expect(await detectWith({ COLORTERM: '24bit' })).toBe(3);
     });
   });
 });

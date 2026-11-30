@@ -86,8 +86,9 @@ export function createProxyPigment(kernel: PigmentKernel, styles: Style[] = []):
 
       if (prop === 'visible') {
         const colorSupport = ctx.colorSupport;
-        // visible: show text only when colors are supported, otherwise empty string
-        return (text: string) => (colorSupport.level > 0 ? text : '');
+        // visible: show text (with the chained styles) only when colors are
+        // supported, otherwise an empty string
+        return (text: string) => (colorSupport.level > 0 ? applyStyles(String(text), styles) : '');
       }
 
       return Reflect.get(target, prop);

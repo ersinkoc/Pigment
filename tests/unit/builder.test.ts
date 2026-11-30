@@ -1,11 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import { BuilderPigment } from '../../src/core/builder';
+import type { PigmentKernel } from '../../src/types';
 
 describe('Builder Pattern API', () => {
   let builder: BuilderPigment;
 
   beforeEach(() => {
-    builder = new BuilderPigment(null);
+    builder = new BuilderPigment(null as unknown as PigmentKernel);
   });
 
   describe('Modifiers', () => {

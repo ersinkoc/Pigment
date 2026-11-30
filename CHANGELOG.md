@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-30
+
+### Fixed
+- `FORCE_COLOR=true` / `FORCE_COLOR=false` produced a color level of `NaN`. FORCE_COLOR now follows Node.js: `''`/`true` → basic colors, `false` → none, numbers → level 0–3.
+- `FORCE_COLOR` now takes precedence over `NO_COLOR` (as in Node.js), and an empty `NO_COLOR` is ignored (no-color.org).
+- `TERM=dumb` disables colors; `COLORTERM=truecolor`/`24bit` enables truecolor.
+- `pigment.red.visible('x')` dropped the chained styles; `visible` is now typed on `Pigment`.
+- `Chalk#visible()` returned the text even when colors were disabled; it now returns `''` like chalk.
+
+### Changed
+- Depends on `@oxog/plugin` 1.1 and `@oxog/types` 1.1.2.
+- Tests are type-checked and linted; `npm test` runs once.
+
 ## [1.0.3] - 2026-11-30
 
 ### Fixed

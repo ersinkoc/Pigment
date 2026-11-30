@@ -576,3 +576,13 @@ describe('createProxyPigment', () => {
     });
   });
 });
+
+describe('visible with chained styles', () => {
+  it('keeps the chained styles when colors are supported', async () => {
+    const { createPigment } = await import('../../src/index');
+    const pigment = createPigment({ level: 1 });
+    expect(pigment.red.visible('x')).toBe(pigment.red('x'));
+    expect(pigment.red.visible('x')).not.toBe('x');
+    expect(createPigment({ level: 0 }).red.visible('x')).toBe('');
+  });
+});

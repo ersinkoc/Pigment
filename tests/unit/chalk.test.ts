@@ -274,10 +274,10 @@ describe('Chalk Compatibility Layer', () => {
         expect(result).toBe('test');
       });
 
-      it('should return text when colors not supported', () => {
+      it('should return an empty string when colors are not supported', () => {
         const c = new Chalk({ level: 0 });
         const result = c.visible('test');
-        expect(result).toBe('test');
+        expect(result).toBe('');
       });
     });
 
