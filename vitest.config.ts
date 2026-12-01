@@ -28,7 +28,6 @@ export default defineConfig({
         '.eslintrc.cjs',
         'src/types.ts'
       ],
-      all: false,
       clean: true,
       thresholds: {
         statements: 100,

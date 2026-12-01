@@ -72,6 +72,8 @@ export function createProxyPigment(kernel: PigmentKernel, styles: Style[] = []):
           };
         }
 
+        // The last extended method: the condition is always true here.
+        /* v8 ignore else */
         if (prop === 'hsl' || prop === 'bgHsl') {
           return (h: number, s: number, l: number) => {
             const background = prop === 'bgHsl';
@@ -119,6 +121,7 @@ export function createProxyPigment(kernel: PigmentKernel, styles: Style[] = []):
 
   // The function body is never executed because the apply trap intercepts all calls
   // We just need a callable target for the Proxy
+  /* v8 ignore next */
   const pigment = new Proxy((() => '') as unknown as Pigment, handler);
 
   proxyCache.set(pigment, pigment);
@@ -139,6 +142,8 @@ function applyStyles(text: string, styles: Style[], level: number | undefined): 
   // Where blue's \x1b[39m would kill red - we replace it with red's open code
   let result = text;
   for (const style of styles) {
+    // Every style has a close code; defensive check.
+    /* v8 ignore else */
     if (style.close) {
       // Replace the inner close codes with the outer open code
       // This restores the outer style after inner style ends

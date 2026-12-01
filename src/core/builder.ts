@@ -307,6 +307,8 @@ export class BuilderPigment {
     // Handle nested styles: replace inner reset codes with outer style reopeners
     let result = text;
     for (const style of this.styles) {
+      // Every style has a close code; defensive check.
+      /* v8 ignore else */
       if (style.close) {
         result = result.split(style.close).join(style.close + style.open);
       }
