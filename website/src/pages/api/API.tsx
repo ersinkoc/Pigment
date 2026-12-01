@@ -2,22 +2,32 @@ import { CodeBlock } from '@/components/code/CodeBlock';
 
 const createPigmentCode = `import { createPigment } from '@oxog/pigment';
 
-// Create a custom instance with specific options
+// Create an instance with its own options
 const p = createPigment({
-  level: 3,     // 0: disabled, 1: basic, 2: 256, 3: true color
-  enabled: true // Enable/disable all styling
+  level: 3, // reported color level instead of the detected one
 });
 
+console.log(p.level); // 3
 console.log(p.red('Custom instance'));`;
 
-const chalkCompatCode = `import { chalk } from '@oxog/pigment';
+const chalkCompatCode = `import chalk from '@oxog/pigment';
 
-// Chalk v5 compatible API
+// Chalk-like method names, one style per call
 console.log(chalk.red('Error'));
-console.log(chalk.bold.blue('Bold blue'));
+console.log(chalk.hex('#FF6B6B')('Coral'));
+console.log(chalk.level); // detected level, 0-3
 
-// Access level directly
-console.log(chalk.level); // 0-3`;
+// No chaining: chalk.bold.blue is undefined.
+// Chain with the pigment instance instead: pigment.bold.blue('Bold blue')`;
+
+const composeCode = `import { compose, bold, red, underline } from '@oxog/pigment';
+
+// Standalone stylers: (text: string) => string
+console.log(red('Red text'));
+
+// compose() applies them from left to right
+const alert = compose(red, bold, underline);
+console.log(alert('Alert'));`;
 
 const colorMethods = [
   { name: 'red', description: 'Red foreground color' },
@@ -68,6 +78,7 @@ const modifierMethods = [
   { name: 'hidden', description: 'Hide text (still selectable)' },
   { name: 'strikethrough', description: 'Strike through text' },
   { name: 'reset', description: 'Reset all styles' },
+  { name: 'visible', description: 'Return the (styled) text only when the color level is above 0, otherwise an empty string' },
 ];
 
 const extendedColorCode = `// Hex colors
@@ -130,25 +141,47 @@ export function API() {
                 <tr className="border-b border-border">
                   <td className="py-2 font-mono">level</td>
                   <td className="py-2 text-muted-foreground">0 | 1 | 2 | 3</td>
-                  <td className="py-2 text-muted-foreground">auto</td>
-                  <td className="py-2 text-muted-foreground">Color support level</td>
+                  <td className="py-2 text-muted-foreground">detected</td>
+                  <td className="py-2 text-muted-foreground">Color level used instead of detection (reported as p.level)</td>
+                </tr>
+                <tr className="border-b border-border">
+                  <td className="py-2 font-mono">forceColor</td>
+                  <td className="py-2 text-muted-foreground">boolean</td>
+                  <td className="py-2 text-muted-foreground">false</td>
+                  <td className="py-2 text-muted-foreground">When true, the level is options.level, or 3 if no level is given</td>
+                </tr>
+                <tr className="border-b border-border">
+                  <td className="py-2 font-mono">noColor</td>
+                  <td className="py-2 text-muted-foreground">boolean</td>
+                  <td className="py-2 text-muted-foreground">false</td>
+                  <td className="py-2 text-muted-foreground">When true, the level is 0</td>
                 </tr>
                 <tr>
-                  <td className="py-2 font-mono">enabled</td>
-                  <td className="py-2 text-muted-foreground">boolean</td>
-                  <td className="py-2 text-muted-foreground">true</td>
-                  <td className="py-2 text-muted-foreground">Enable/disable styling</td>
+                  <td className="py-2 font-mono">plugins</td>
+                  <td className="py-2 text-muted-foreground">{'Plugin<PigmentContext>[]'}</td>
+                  <td className="py-2 text-muted-foreground">[]</td>
+                  <td className="py-2 text-muted-foreground">Extra plugins installed on the instance kernel after the core plugins</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
           <div className="p-4 rounded-lg border border-border bg-card">
-            <h3 className="font-semibold font-mono text-lg mb-2">chalk</h3>
+            <h3 className="font-semibold font-mono text-lg mb-2">default export (chalk)</h3>
             <p className="text-muted-foreground mb-4">
-              Chalk v5 compatible export for easy migration.
+              A Chalk-like object with one method per style, plus <code className="font-mono text-sm">level</code> and{' '}
+              <code className="font-mono text-sm">supportsColor</code>. It is not a drop-in replacement for Chalk because it does not chain.
             </p>
             <CodeBlock code={chalkCompatCode} language="typescript" />
+          </div>
+
+          <div className="p-4 rounded-lg border border-border bg-card">
+            <h3 className="font-semibold font-mono text-lg mb-2">compose(...stylers)</h3>
+            <p className="text-muted-foreground mb-4">
+              Every color and modifier is also exported as a standalone styler function.
+              <code className="font-mono text-sm"> compose()</code> combines them into one reusable styler.
+            </p>
+            <CodeBlock code={composeCode} language="typescript" />
           </div>
         </div>
       </section>
@@ -220,7 +253,8 @@ export function API() {
       <section className="mb-12">
         <h2 className="text-2xl font-semibold mb-4">Extended Colors</h2>
         <p className="text-muted-foreground mb-4">
-          For terminals that support true color (24-bit), you can use hex, RGB, HSL, or ANSI 256 colors:
+          Hex, RGB and HSL produce 24-bit (true color) escape codes; ansi256 produces 256-color codes.
+          The codes are emitted as-is, whatever the detected color level:
         </p>
         <CodeBlock code={extendedColorCode} language="typescript" filename="extended-colors.ts" />
       </section>
@@ -240,7 +274,7 @@ export function API() {
             <tr className="border-b border-border">
               <td className="py-2 font-mono">0</td>
               <td className="py-2">Disabled</td>
-              <td className="py-2 text-muted-foreground">No color support, returns plain text</td>
+              <td className="py-2 text-muted-foreground">No color support detected</td>
             </tr>
             <tr className="border-b border-border">
               <td className="py-2 font-mono">1</td>
@@ -259,6 +293,13 @@ export function API() {
             </tr>
           </tbody>
         </table>
+        <p className="text-muted-foreground mt-4">
+          In 1.1.0 the level is informational: it is reported by <code className="font-mono text-sm">pigment.level</code>,{' '}
+          <code className="font-mono text-sm">supportsColor()</code> and used by <code className="font-mono text-sm">visible()</code>,
+          but the stylers emit the same ANSI codes at every level. They do not strip codes at level 0 and do not
+          downsample true colors at levels 1-2. Check <code className="font-mono text-sm">pigment.level</code> yourself if output
+          may go to a file or a pipe.
+        </p>
       </section>
 
       {/* Utility functions */}
@@ -268,7 +309,14 @@ export function API() {
           <div className="p-4 rounded-lg border border-border bg-card">
             <h3 className="font-semibold font-mono text-lg mb-2">detectColorSupport(level?)</h3>
             <p className="text-muted-foreground mb-4">
-              Detect terminal color support. Returns cached result unless override level is provided.
+              Detect terminal color support. Returns the cached result unless an override level is provided.
+              Detection follows Node.js: <code className="font-mono text-sm">FORCE_COLOR</code> wins
+              (<code className="font-mono text-sm">''</code>/<code className="font-mono text-sm">true</code> → 1,{' '}
+              <code className="font-mono text-sm">false</code> → 0, numbers → 0-3), then a non-empty{' '}
+              <code className="font-mono text-sm">NO_COLOR</code> → 0, then no TTY (outside CI) or{' '}
+              <code className="font-mono text-sm">TERM=dumb</code> → 0,{' '}
+              <code className="font-mono text-sm">COLORTERM=truecolor</code>/<code className="font-mono text-sm">24bit</code> → 3,{' '}
+              <code className="font-mono text-sm">TERM=*256color</code> → 2, otherwise 1.
             </p>
             <CodeBlock
               code={`import { detectColorSupport } from '@oxog/pigment';
@@ -303,7 +351,7 @@ const support = detectColorSupport();`}
           <div className="p-4 rounded-lg border border-border bg-card">
             <h3 className="font-semibold font-mono text-lg mb-2">supportsColor()</h3>
             <p className="text-muted-foreground mb-4">
-              Alias for detectColorSupport(). Returns color support information.
+              Same as detectColorSupport() without an override. Returns color support information.
             </p>
             <CodeBlock
               code={`import { supportsColor } from '@oxog/pigment';

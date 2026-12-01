@@ -1,191 +1,134 @@
 import { CodeBlock } from '@/components/code/CodeBlock';
 import { Puzzle, Zap, Palette, Box, FileCode, Sparkles } from 'lucide-react';
 
-const pluginArchitectureCode = `import { createKernel } from '@oxog/plugin';
-import { createPigment } from '@oxog/pigment';
+const pluginArchitectureCode = `import { createPigment } from '@oxog/pigment';
 
-// Pigment uses a micro-kernel architecture
-// The core is minimal, plugins add functionality
+// Every instance runs on its own @oxog/plugin kernel.
+// createPigment() installs six core plugins on it:
+//   base-colors, modifiers, ansi256, true-color, nesting, environment
+// and then any extra plugins passed in \`plugins\`.
+const p = createPigment();
 
-// Core plugins (always included):
-// - base-colors: 16 standard ANSI colors
-// - modifiers: bold, italic, underline, etc.
-// - ansi256: 256 color palette support
-// - true-color: RGB/HEX/HSL support
-// - nesting: proper style nesting
-// - environment: color detection`;
+console.log(p.level); // color level detected for this process (0-3)`;
 
 const corePluginsCode = `import { pigment } from '@oxog/pigment';
 
-// Base colors (core plugin)
-pigment.red('Red text');
-pigment.bgBlue('Blue background');
+// Base colors
+console.log(pigment.red('Red text'));
+console.log(pigment.bgBlue('Blue background'));
 
-// Modifiers (core plugin)
-pigment.bold('Bold text');
-pigment.italic('Italic text');
+// Modifiers
+console.log(pigment.bold('Bold text'));
+console.log(pigment.italic('Italic text'));
 
-// True color (core plugin)
-pigment.hex('#FF6B6B')('Hex color');
-pigment.rgb(255, 100, 0)('RGB color');
-pigment.hsl(200, 100, 50)('HSL color');
+// True color
+console.log(pigment.hex('#FF6B6B')('Hex color'));
+console.log(pigment.rgb(255, 100, 0)('RGB color'));
+console.log(pigment.hsl(200, 100, 50)('HSL color'));
 
-// ANSI 256 (core plugin)
-pigment.ansi256(196)('256 palette color');`;
+// ANSI 256
+console.log(pigment.ansi256(196)('256 palette color'));`;
 
-const gradientPluginCode = `import { createPigment, gradientPlugin } from '@oxog/pigment';
+const optionalPluginsCode = `import { createPigment } from '@oxog/pigment';
+import { themePlugin, boxPlugin } from '@oxog/pigment/plugins';
 
-const p = createPigment({
-  plugins: [gradientPlugin()]
-});
-
-// Apply gradient to text
-const kernel = p._kernel;
-const result = kernel.emit('style:gradient', {
-  start: '#FF0000',
-  end: '#0000FF',
-  text: 'Gradient text!'
-});
-
-// Rainbow effect
-const rainbow = kernel.emit('style:rainbow', {
-  text: 'Rainbow colors!'
-});`;
-
-const themePluginCode = `import { createPigment, themePlugin } from '@oxog/pigment';
-
+// Optional plugins are installed on the instance's kernel...
 const p = createPigment({
   plugins: [
-    themePlugin({
-      preset: 'dracula' // or 'monokai', 'nord', 'github', etc.
-    })
-  ]
+    themePlugin({ preset: 'dracula' }),
+    boxPlugin({ border: 'rounded', padding: 1 }),
+  ],
 });
 
-// Use themed colors
-const kernel = p._kernel;
-kernel.emit('style:theme', { type: 'keyword', text: 'const' });
-kernel.emit('style:theme', { type: 'string', text: '"hello"' });
-kernel.emit('style:theme', { type: 'comment', text: '// comment' });`;
+// ...but they add no methods to \`p\`: there is no p.box() or p.theme.
+console.log(p.red('Styling works as usual'));`;
 
-const semanticPluginCode = `import { createPigment, semanticPlugin } from '@oxog/pigment';
+const ecosystemPluginCode = `import { createKernel } from '@oxog/pigment';
+import type { Pigment } from '@oxog/pigment';
+import { pigmentPlugin } from '@oxog/pigment/plugins';
 
-const p = createPigment({
-  plugins: [semanticPlugin()]
-});
+// pigmentPlugin attaches a pigment instance to your own kernel
+const kernel = createKernel();
+kernel.use(pigmentPlugin({ level: 3 }));
+await kernel.init();
 
-const kernel = p._kernel;
-
-// Semantic styling
-kernel.emit('style:success', { text: 'Operation completed!' });
-kernel.emit('style:error', { text: 'Something went wrong!' });
-kernel.emit('style:warning', { text: 'Check your input!' });
-kernel.emit('style:info', { text: 'Processing...' });
-kernel.emit('style:debug', { text: 'Debug info' });`;
-
-const boxPluginCode = `import { createPigment, boxPlugin } from '@oxog/pigment';
-
-const p = createPigment({
-  plugins: [boxPlugin()]
-});
-
-const kernel = p._kernel;
-
-// Create boxes with different borders
-kernel.emit('style:box', {
-  text: 'Single border box',
-  border: 'single'
-});
-
-kernel.emit('style:box', {
-  text: 'Double border box',
-  border: 'double'
-});
-
-kernel.emit('style:box', {
-  text: 'Rounded border box',
-  border: 'rounded',
-  padding: 2
-});`;
+const { pigment } = kernel as typeof kernel & { pigment: Pigment };
+console.log(pigment.green('Styled through the kernel'));`;
 
 const customPluginCode = `import { createPigment } from '@oxog/pigment';
-import type { Plugin } from '@oxog/plugin';
+import type { Plugin, PigmentContext } from '@oxog/pigment';
 
-// Create a custom plugin
-const myPlugin = (): Plugin => ({
-  name: 'my-custom-plugin',
+// A plugin receives the instance's kernel in install()
+const levelReporter: Plugin<PigmentContext> = {
+  name: 'level-reporter',
   version: '1.0.0',
-
   install(kernel) {
-    // Add custom functionality
-    kernel.on('style:highlight', (data) => {
-      const { text, color = 'yellow' } = data;
-      return \`>>> \${text} <<<\`;
-    });
-  }
-});
+    console.log('color level:', kernel.getContext().level);
+  },
+};
 
-const p = createPigment({
-  plugins: [myPlugin()]
-});`;
+const p = createPigment({ level: 3, plugins: [levelReporter] });
+// logs "color level: 3"
+
+console.log(p.cyan('Custom plugin installed'));`;
 
 const corePlugins = [
   {
     icon: Palette,
     name: 'base-colors',
-    description: '16 standard ANSI foreground and background colors',
+    description: 'Publishes the 16 foreground and background color codes to the kernel context',
   },
   {
     icon: Zap,
     name: 'modifiers',
-    description: 'Text modifiers: bold, italic, underline, strikethrough, etc.',
+    description: 'Publishes the modifier codes (bold, dim, italic, underline, ...) to the context',
   },
   {
     icon: Box,
     name: 'ansi256',
-    description: '256 color palette support for extended color range',
+    description: 'Validates ANSI 256 codes (0-255) and records 256-color support',
   },
   {
     icon: Sparkles,
     name: 'true-color',
-    description: '24-bit true color support (RGB, HEX, HSL)',
+    description: 'Validates RGB / HEX / HSL input and records true-color support',
   },
   {
     icon: FileCode,
     name: 'nesting',
-    description: 'Proper style nesting with reset handling',
+    description: 'Marks nesting as enabled; restoring outer styles is built into every styler',
   },
   {
     icon: Puzzle,
     name: 'environment',
-    description: 'Auto-detection of terminal color capabilities',
+    description: 'Records NO_COLOR, FORCE_COLOR, CI and TERM in the kernel context',
   },
 ];
 
 const optionalPlugins = [
   {
     name: 'gradientPlugin',
-    description: 'Apply color gradients to text',
-    presets: ['rainbow', 'sunset', 'ocean'],
+    description: 'Registers style:gradient and style:rainbow kernel events',
+    presets: ['steps?: number'],
   },
   {
     name: 'themePlugin',
-    description: 'Syntax highlighting themes',
-    presets: ['dracula', 'monokai', 'nord', 'github', 'vscode', 'tokyo-night'],
+    description: 'Registers style:theme events backed by a color preset or custom colors',
+    presets: ['monokai', 'dracula', 'nord', 'github', 'vscode', 'tokyo-night', 'catppuccin', 'one-dark', 'solarized'],
   },
   {
     name: 'semanticPlugin',
-    description: 'Semantic color meanings',
+    description: 'Registers style:success / error / warning / info / debug events with hex colors you can override',
     presets: ['success', 'error', 'warning', 'info', 'debug'],
   },
   {
     name: 'boxPlugin',
-    description: 'Draw boxes around text',
+    description: 'Registers a style:box event that draws a border around text',
     presets: ['single', 'double', 'rounded', 'bold', 'classic'],
   },
   {
     name: 'templatePlugin',
-    description: 'Tagged template literal support',
+    description: 'Registers a style:template event for tagged-template input',
     presets: [],
   },
 ];
@@ -195,15 +138,16 @@ export function Plugins() {
     <div className="container mx-auto px-4 py-8 max-w-4xl">
       <h1 className="text-4xl font-bold mb-4">Plugins</h1>
       <p className="text-xl text-muted-foreground mb-8">
-        @oxog/pigment uses a micro-kernel plugin architecture for maximum flexibility and tree-shaking.
+        @oxog/pigment is built on the @oxog/plugin micro-kernel. Every instance has its own kernel and plugins.
       </p>
 
       {/* Architecture */}
       <section className="mb-12">
         <h2 className="text-2xl font-semibold mb-4">Plugin Architecture</h2>
         <p className="text-muted-foreground mb-4">
-          Pigment's core is minimal - all styling functionality comes from plugins.
-          This allows for tree-shaking and custom configurations.
+          The style methods (colors, modifiers, hex/rgb/hsl, ansi256) are built into every instance.
+          The core plugins publish color tables and environment information into the kernel context,
+          and extra plugins can be installed through the <code className="px-1 rounded bg-muted font-mono text-sm">plugins</code> option.
         </p>
         <CodeBlock code={pluginArchitectureCode} language="typescript" filename="architecture.ts" />
       </section>
@@ -212,7 +156,8 @@ export function Plugins() {
       <section className="mb-12">
         <h2 className="text-2xl font-semibold mb-4">Core Plugins</h2>
         <p className="text-muted-foreground mb-4">
-          These plugins are included by default and provide the essential styling functionality:
+          These plugins are always installed by <code className="px-1 rounded bg-muted font-mono text-sm">createPigment()</code>.
+          They are also exported from <code className="px-1 rounded bg-muted font-mono text-sm">@oxog/pigment/plugins</code>.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
           {corePlugins.map((plugin) => (
@@ -235,8 +180,17 @@ export function Plugins() {
       <section className="mb-12">
         <h2 className="text-2xl font-semibold mb-4">Optional Plugins</h2>
         <p className="text-muted-foreground mb-4">
-          Import and use these plugins when you need additional functionality:
+          These plugins are exported from <code className="px-1 rounded bg-muted font-mono text-sm">@oxog/pigment/plugins</code>.
+          Each one registers event handlers on the instance's kernel.
         </p>
+        <div className="p-4 rounded-lg border border-border bg-card mb-6">
+          <p className="text-sm text-muted-foreground">
+            <strong className="text-foreground">Current limitation (1.1.0):</strong> a Pigment instance does not expose its kernel,
+            and kernel events do not return values, so the output of these handlers cannot be read through the public API.
+            Installing them does not add methods such as <code className="font-mono">box()</code> or{' '}
+            <code className="font-mono">gradient()</code> to the instance.
+          </p>
+        </div>
 
         <div className="space-y-4 mb-6">
           {optionalPlugins.map((plugin) => (
@@ -261,37 +215,25 @@ export function Plugins() {
             </div>
           ))}
         </div>
+        <CodeBlock code={optionalPluginsCode} language="typescript" filename="optional-plugins.ts" />
       </section>
 
-      {/* Gradient Plugin */}
+      {/* Ecosystem Plugin */}
       <section className="mb-12">
-        <h2 className="text-2xl font-semibold mb-4">Gradient Plugin</h2>
-        <CodeBlock code={gradientPluginCode} language="typescript" filename="gradient-plugin.ts" />
-      </section>
-
-      {/* Theme Plugin */}
-      <section className="mb-12">
-        <h2 className="text-2xl font-semibold mb-4">Theme Plugin</h2>
-        <CodeBlock code={themePluginCode} language="typescript" filename="theme-plugin.ts" />
-      </section>
-
-      {/* Semantic Plugin */}
-      <section className="mb-12">
-        <h2 className="text-2xl font-semibold mb-4">Semantic Plugin</h2>
-        <CodeBlock code={semanticPluginCode} language="typescript" filename="semantic-plugin.ts" />
-      </section>
-
-      {/* Box Plugin */}
-      <section className="mb-12">
-        <h2 className="text-2xl font-semibold mb-4">Box Plugin</h2>
-        <CodeBlock code={boxPluginCode} language="typescript" filename="box-plugin.ts" />
+        <h2 className="text-2xl font-semibold mb-4">Ecosystem Plugin</h2>
+        <p className="text-muted-foreground mb-4">
+          <code className="px-1 rounded bg-muted font-mono text-sm">pigmentPlugin()</code> is for other @oxog/plugin kernels:
+          it attaches a <code className="px-1 rounded bg-muted font-mono text-sm">pigment</code> instance to the kernel it is installed on.
+        </p>
+        <CodeBlock code={ecosystemPluginCode} language="typescript" filename="ecosystem-plugin.ts" />
       </section>
 
       {/* Custom Plugins */}
       <section className="mb-12">
         <h2 className="text-2xl font-semibold mb-4">Creating Custom Plugins</h2>
         <p className="text-muted-foreground mb-4">
-          You can create your own plugins to extend Pigment's functionality:
+          A plugin is an object with a name, a version and an <code className="px-1 rounded bg-muted font-mono text-sm">install(kernel)</code> hook.
+          The kernel gives access to the shared context:
         </p>
         <CodeBlock code={customPluginCode} language="typescript" filename="custom-plugin.ts" />
       </section>

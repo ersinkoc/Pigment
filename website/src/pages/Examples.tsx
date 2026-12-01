@@ -33,7 +33,7 @@ const cliExampleCode = `import { pigment } from '@oxog/pigment';
 // CLI tool styling
 const banner = \`
   \${pigment.bold.cyan('╔════════════════════════════════╗')}
-  \${pigment.bold.cyan('║')}  \${pigment.bold.white('My Awesome CLI Tool v1.0.0')}  \${pigment.bold.cyan('║')}
+  \${pigment.bold.cyan('║')}   \${pigment.bold.white('My Awesome CLI Tool v1.0.0')}   \${pigment.bold.cyan('║')}
   \${pigment.bold.cyan('╚════════════════════════════════╝')}
 \`;
 
@@ -142,7 +142,7 @@ const examples = [
   { title: 'Custom Logger', description: 'Create a styled logging utility', code: loggingExampleCode },
   { title: 'CLI Tool Banner', description: 'Styled CLI tool interface', code: cliExampleCode },
   { title: 'Table Output', description: 'Formatted table display', code: tableExampleCode },
-  { title: 'Progress Bar', description: 'Animated progress indicator', code: progressExampleCode },
+  { title: 'Progress Bar', description: 'Text progress bar at different percentages', code: progressExampleCode },
   { title: 'Gradient Effect', description: 'True color gradient text', code: trueColorExampleCode },
   { title: 'Nested Styles', description: 'Complex nested styling', code: nestingExampleCode },
 ];

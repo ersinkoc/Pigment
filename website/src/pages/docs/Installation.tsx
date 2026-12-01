@@ -22,10 +22,13 @@ const esmImportCode = `// ESM (recommended)
 import { pigment } from '@oxog/pigment';
 
 // Named exports
-import { createPigment, chalk } from '@oxog/pigment';`;
+import { createPigment, compose, bold, red } from '@oxog/pigment';
+
+// Chalk-like default export
+import chalk from '@oxog/pigment';`;
 
 const cjsImportCode = `// CommonJS
-const { pigment } = require('@oxog/pigment');`;
+const { pigment, createPigment } = require('@oxog/pigment');`;
 
 const verifyInstallCode = `import { pigment } from '@oxog/pigment';
 

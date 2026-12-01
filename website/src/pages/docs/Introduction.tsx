@@ -21,19 +21,19 @@ console.log(pigment.hsl(120, 100, 50)('HSL green'));`;
 
 const chalkMigrationCode = `// Before (Chalk)
 import chalk from 'chalk';
-console.log(chalk.red('Error!'));
+console.log(chalk.red.bold('Error!'));
 
-// After (Pigment) - just change the import
+// After (Pigment): the pigment instance chains like Chalk
 import { pigment } from '@oxog/pigment';
-console.log(pigment.red('Error!'));`;
+console.log(pigment.red.bold('Error!'));`;
 
 export function Introduction() {
   return (
     <div className="max-w-4xl">
       <h1 className="text-4xl font-bold mb-4">Introduction</h1>
       <p className="text-xl text-muted-foreground mb-8">
-        @oxog/pigment is a zero-dependency terminal styling library with a micro-kernel plugin architecture
-        and Chalk drop-in compatibility.
+        @oxog/pigment is a terminal styling library with a micro-kernel plugin architecture
+        and a Chalk-style chainable API.
       </p>
 
       <section className="mb-12">
@@ -41,11 +41,11 @@ export function Introduction() {
         <ul className="space-y-2 text-muted-foreground">
           <li className="flex items-start gap-2">
             <span className="text-primary">•</span>
-            <span><strong className="text-foreground">Zero Dependencies:</strong> Only @oxog ecosystem packages</span>
+            <span><strong className="text-foreground">No Third-Party Dependencies:</strong> Only @oxog/plugin and @oxog/types</span>
           </li>
           <li className="flex items-start gap-2">
             <span className="text-primary">•</span>
-            <span><strong className="text-foreground">Plugin Architecture:</strong> Micro-kernel design for extensibility</span>
+            <span><strong className="text-foreground">Plugin Architecture:</strong> Every instance runs on an @oxog/plugin micro-kernel</span>
           </li>
           <li className="flex items-start gap-2">
             <span className="text-primary">•</span>
@@ -57,11 +57,11 @@ export function Introduction() {
           </li>
           <li className="flex items-start gap-2">
             <span className="text-primary">•</span>
-            <span><strong className="text-foreground">Chalk Compatible:</strong> Drop-in replacement for Chalk v5</span>
+            <span><strong className="text-foreground">Chalk-Style API:</strong> Chalk's style names, chainable on the pigment instance</span>
           </li>
           <li className="flex items-start gap-2">
             <span className="text-primary">•</span>
-            <span><strong className="text-foreground">Tree Shakeable:</strong> Import only what you need</span>
+            <span><strong className="text-foreground">Function Composition:</strong> Standalone stylers and compose()</span>
           </li>
         </ul>
       </section>
@@ -79,16 +79,38 @@ export function Introduction() {
       <section className="mb-12">
         <h2 className="text-2xl font-semibold mb-4">Chalk Migration</h2>
         <p className="text-muted-foreground mb-4">
-          Migrating from Chalk is simple - just change your import statement:
+          The <code className="px-1 rounded bg-muted font-mono text-sm">pigment</code> instance uses the same style names as Chalk
+          and chains the same way:
         </p>
         <CodeBlock code={chalkMigrationCode} language="typescript" filename="migration.ts" />
+        <p className="text-muted-foreground mt-4">
+          Pigment is not a drop-in replacement. Two differences to check before switching:
+        </p>
+        <ul className="space-y-2 text-muted-foreground mt-2">
+          <li className="flex items-start gap-2">
+            <span className="text-primary">•</span>
+            <span>
+              The default export is a Chalk-like object with single-style methods
+              (<code className="font-mono text-sm">chalk.red('x')</code>, <code className="font-mono text-sm">chalk.hex('#f00')('x')</code>,{' '}
+              <code className="font-mono text-sm">chalk.level</code>). It does not chain: <code className="font-mono text-sm">chalk.red.bold</code> is undefined.
+            </span>
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="text-primary">•</span>
+            <span>
+              Pigment detects the color level (<code className="font-mono text-sm">pigment.level</code>) but its stylers always emit ANSI codes.
+              Unlike Chalk, output is not stripped at level 0 and true colors are not downsampled. See{' '}
+              <Link to="/api" className="text-primary hover:underline">Color Levels</Link>.
+            </span>
+          </li>
+        </ul>
       </section>
 
       <section className="mb-12">
         <h2 className="text-2xl font-semibold mb-4">@oxog Ecosystem</h2>
         <p className="text-muted-foreground mb-4">
-          @oxog/pigment is part of the @oxog ecosystem - a collection of zero-dependency
-          TypeScript packages designed for modern development.
+          @oxog/pigment is part of the @oxog ecosystem, a family of TypeScript packages
+          built on a shared plugin kernel and shared types.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="p-4 rounded-lg border border-border bg-card">

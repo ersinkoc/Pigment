@@ -7,13 +7,13 @@ import { PACKAGE_NAME, GITHUB_REPO } from '@/lib/constants';
 const features = [
   {
     icon: Zap,
-    title: 'Zero Dependencies',
-    description: 'No external packages. Only @oxog ecosystem packages as dependencies.',
+    title: 'No Third-Party Dependencies',
+    description: 'The only runtime dependencies are @oxog/plugin and @oxog/types.',
   },
   {
     icon: Puzzle,
     title: 'Plugin Architecture',
-    description: 'Micro-kernel design with core and optional plugins for extensibility.',
+    description: 'Each instance runs on an @oxog/plugin micro-kernel that accepts your own plugins.',
   },
   {
     icon: Palette,
@@ -27,13 +27,13 @@ const features = [
   },
   {
     icon: Box,
-    title: 'Chalk Compatible',
-    description: 'Drop-in replacement for Chalk v5. Just change the import.',
+    title: 'Chalk-Style API',
+    description: 'Chalk\'s style names (red, bgBlue, bold, hex, rgb, ...) with chaining: pigment.bold.red().',
   },
   {
     icon: Sparkles,
-    title: 'Tree Shakeable',
-    description: 'Import only what you need. Optimize bundle size automatically.',
+    title: 'Function Composition',
+    description: 'Standalone stylers (red, bold, ...) and compose() for reusable styles.',
   },
 ];
 
@@ -75,8 +75,8 @@ export function Home() {
 
             {/* Description */}
             <p className="text-xl text-muted-foreground mb-8 max-w-2xl">
-              Zero-dependency terminal styling with micro-kernel plugin architecture
-              and Chalk drop-in compatibility.
+              Terminal styling with a micro-kernel plugin architecture
+              and a Chalk-style chainable API.
             </p>
 
             {/* Install Command */}
@@ -130,7 +130,7 @@ export function Home() {
         <div className="container mx-auto px-4">
           <h2 className="text-3xl font-bold text-center mb-4">Quick Start</h2>
           <p className="text-center text-muted-foreground mb-8 max-w-2xl mx-auto">
-            Get started with @oxog/pigment in seconds. The API is intuitive and Chalk-compatible.
+            Get started with @oxog/pigment in seconds. Style names follow Chalk.
           </p>
           <div className="max-w-3xl mx-auto">
             <CodeBlock
@@ -147,8 +147,8 @@ export function Home() {
         <div className="container mx-auto px-4">
           <div className="flex flex-wrap justify-center gap-8 md:gap-16">
             <div className="text-center">
-              <div className="text-3xl font-bold text-primary">&lt;3KB</div>
-              <div className="text-sm text-muted-foreground">Core Bundle</div>
+              <div className="text-3xl font-bold text-primary">~11 KB</div>
+              <div className="text-sm text-muted-foreground">Min + gzip</div>
             </div>
             <div className="text-center">
               <div className="text-3xl font-bold text-primary">100%</div>
