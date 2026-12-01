@@ -1,7 +1,7 @@
 # Pigment LLM Guide
 
 @oxog/pigment 1.1.1 - Terminal styling with a micro-kernel plugin architecture and a Chalk-style chainable API.
-Runtime dependencies: @oxog/plugin, @oxog/types. Node.js >= 18. ESM and CommonJS.
+No runtime dependencies (@oxog/plugin and @oxog/types are bundled). Node.js >= 18. ESM and CommonJS.
 
 ## Quick Start
 

@@ -1,17 +1,17 @@
-import js from '@eslint/js';
-import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
+import { oxogConfig } from './eslint.base.mjs';
 
-export default defineConfig({
-  files: ['src/**/*.ts'],
-  extends: [js.configs.recommended, ...tseslint.configs.recommendedTypeChecked],
-  languageOptions: {
-    parserOptions: {
-      project: './tsconfig.json',
-      tsconfigRootDir: import.meta.dirname,
-    },
+export default [
+  ...oxogConfig({
+    // Consumer-side type fixtures: they import '@oxog/pigment' and are
+    // type-checked against the packed archive by tests/package/types.mjs.
+    ignores: ['tests/package/*.{mts,cts}'],
+  }),
+  {
+    // The base config's plain-JS block replaces `languageOptions`, which drops
+    // the `parserOptions` that turn off type-aware parsing; restore them so
+    // .mjs files outside the tsconfig projects can be linted.
+    files: ['**/*.{js,mjs,cjs}'],
+    languageOptions: { parserOptions: tseslint.configs.disableTypeChecked.languageOptions.parserOptions },
   },
-  rules: {
-    '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
-  },
-});
+];

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { createKernel } from '@oxog/plugin';
 import type { PigmentContext, PigmentEvents } from '../../../src/types';
 import { hexToRgb } from '../../../src/utils/hex-to-rgb';
@@ -38,10 +38,10 @@ describe('Optional Plugins', () => {
       expect(plugin.version).toBe('1.0.0');
     });
 
-    it('should install with default options', () => {
+    it('should install with default options', async () => {
       const kernel = createTestKernel();
       kernel.use(gradientPlugin());
-      kernel.init();
+      await kernel.init();
 
       const ctx = kernel.getContext() as any;
       expect(ctx.gradient).toBeDefined();
@@ -49,19 +49,19 @@ describe('Optional Plugins', () => {
       expect(ctx.gradient.steps).toBe(10);
     });
 
-    it('should install with custom steps', () => {
+    it('should install with custom steps', async () => {
       const kernel = createTestKernel();
       kernel.use(gradientPlugin({ steps: 20 }));
-      kernel.init();
+      await kernel.init();
 
       const ctx = kernel.getContext() as any;
       expect(ctx.gradient.steps).toBe(20);
     });
 
-    it('should register style:gradient event handler', () => {
+    it('should register style:gradient event handler', async () => {
       const kernel = createTestKernel();
       kernel.use(gradientPlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('style:gradient', {
         start: '#FF0000',
@@ -70,10 +70,10 @@ describe('Optional Plugins', () => {
       })).not.toThrow();
     });
 
-    it('should handle rgb() format in gradient', () => {
+    it('should handle rgb() format in gradient', async () => {
       const kernel = createTestKernel();
       kernel.use(gradientPlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('style:gradient', {
         start: 'rgb(255, 0, 0)',
@@ -82,10 +82,10 @@ describe('Optional Plugins', () => {
       })).not.toThrow();
     });
 
-    it('should handle invalid color format gracefully', () => {
+    it('should handle invalid color format gracefully', async () => {
       const kernel = createTestKernel();
       kernel.use(gradientPlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('style:gradient', {
         start: 'invalid',
@@ -94,18 +94,18 @@ describe('Optional Plugins', () => {
       })).not.toThrow();
     });
 
-    it('should register style:rainbow event handler', () => {
+    it('should register style:rainbow event handler', async () => {
       const kernel = createTestKernel();
       kernel.use(gradientPlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('style:rainbow', { text: 'Rainbow' })).not.toThrow();
     });
 
-    it('should handle rainbow with custom steps', () => {
+    it('should handle rainbow with custom steps', async () => {
       const kernel = createTestKernel();
       kernel.use(gradientPlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('style:rainbow', { text: 'Rainbow', steps: 5 })).not.toThrow();
     });
@@ -118,10 +118,10 @@ describe('Optional Plugins', () => {
       expect(plugin.version).toBe('1.0.0');
     });
 
-    it('should install with default monokai preset', () => {
+    it('should install with default monokai preset', async () => {
       const kernel = createTestKernel();
       kernel.use(themePlugin());
-      kernel.init();
+      await kernel.init();
 
       const ctx = kernel.getContext() as any;
       expect(ctx.theme).toBeDefined();
@@ -129,16 +129,16 @@ describe('Optional Plugins', () => {
       expect(ctx.theme.preset).toBe('monokai');
     });
 
-    it('should install with custom preset', () => {
+    it('should install with custom preset', async () => {
       const kernel = createTestKernel();
       kernel.use(themePlugin({ preset: 'dracula' }));
-      kernel.init();
+      await kernel.init();
 
       const ctx = kernel.getContext() as any;
       expect(ctx.theme.preset).toBe('dracula');
     });
 
-    it('should install with custom colors', () => {
+    it('should install with custom colors', async () => {
       const kernel = createTestKernel();
       kernel.use(themePlugin({
         custom: {
@@ -152,7 +152,7 @@ describe('Optional Plugins', () => {
           info: '#00FFFF'
         }
       }));
-      kernel.init();
+      await kernel.init();
 
       const ctx = kernel.getContext() as any;
       expect(ctx.theme.colors.keyword).toBe('#FF0000');
@@ -162,84 +162,84 @@ describe('Optional Plugins', () => {
       expect(() => themePlugin({ preset: 'unknown-preset' as any })).toThrow('Unknown theme preset');
     });
 
-    it('should register style:theme event handler', () => {
+    it('should register style:theme event handler', async () => {
       const kernel = createTestKernel();
       kernel.use(themePlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('style:theme', { type: 'keyword', text: 'const' })).not.toThrow();
     });
 
-    it('should register style:theme:keyword event', () => {
+    it('should register style:theme:keyword event', async () => {
       const kernel = createTestKernel();
       kernel.use(themePlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('style:theme:keyword', { text: 'const' })).not.toThrow();
     });
 
-    it('should register style:theme:string event', () => {
+    it('should register style:theme:string event', async () => {
       const kernel = createTestKernel();
       kernel.use(themePlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('style:theme:string', { text: '"hello"' })).not.toThrow();
     });
 
-    it('should register style:theme:number event', () => {
+    it('should register style:theme:number event', async () => {
       const kernel = createTestKernel();
       kernel.use(themePlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('style:theme:number', { text: '42' })).not.toThrow();
     });
 
-    it('should register style:theme:comment event', () => {
+    it('should register style:theme:comment event', async () => {
       const kernel = createTestKernel();
       kernel.use(themePlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('style:theme:comment', { text: '// comment' })).not.toThrow();
     });
 
-    it('should register style:theme:error event', () => {
+    it('should register style:theme:error event', async () => {
       const kernel = createTestKernel();
       kernel.use(themePlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('style:theme:error', { text: 'Error!' })).not.toThrow();
     });
 
-    it('should register style:theme:success event', () => {
+    it('should register style:theme:success event', async () => {
       const kernel = createTestKernel();
       kernel.use(themePlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('style:theme:success', { text: 'Success!' })).not.toThrow();
     });
 
-    it('should register style:theme:warning event', () => {
+    it('should register style:theme:warning event', async () => {
       const kernel = createTestKernel();
       kernel.use(themePlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('style:theme:warning', { text: 'Warning!' })).not.toThrow();
     });
 
-    it('should register style:theme:info event', () => {
+    it('should register style:theme:info event', async () => {
       const kernel = createTestKernel();
       kernel.use(themePlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('style:theme:info', { text: 'Info!' })).not.toThrow();
     });
 
-    it('should support all presets', () => {
+    it('should support all presets', async () => {
       const presets = ['monokai', 'dracula', 'nord', 'github', 'vscode', 'tokyo-night', 'catppuccin', 'one-dark', 'solarized'] as const;
       for (const preset of presets) {
         const kernel = createTestKernel();
         kernel.use(themePlugin({ preset }));
-        kernel.init();
+        await kernel.init();
         const ctx = kernel.getContext() as any;
         expect(ctx.theme.preset).toBe(preset);
       }
@@ -253,10 +253,10 @@ describe('Optional Plugins', () => {
       expect(plugin.version).toBe('1.0.0');
     });
 
-    it('should install with default colors', () => {
+    it('should install with default colors', async () => {
       const kernel = createTestKernel();
       kernel.use(semanticPlugin());
-      kernel.init();
+      await kernel.init();
 
       const ctx = kernel.getContext() as any;
       expect(ctx.semantic).toBeDefined();
@@ -268,7 +268,7 @@ describe('Optional Plugins', () => {
       expect(ctx.semantic.colors.debug).toBe('#6272a4');
     });
 
-    it('should install with custom colors', () => {
+    it('should install with custom colors', async () => {
       const kernel = createTestKernel();
       kernel.use(semanticPlugin({
         success: '#00FF00',
@@ -277,49 +277,49 @@ describe('Optional Plugins', () => {
         info: '#00FFFF',
         debug: '#888888'
       }));
-      kernel.init();
+      await kernel.init();
 
       const ctx = kernel.getContext() as any;
       expect(ctx.semantic.colors.success).toBe('#00FF00');
       expect(ctx.semantic.colors.error).toBe('#FF0000');
     });
 
-    it('should register style:success event handler', () => {
+    it('should register style:success event handler', async () => {
       const kernel = createTestKernel();
       kernel.use(semanticPlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('style:success', { text: 'Success!' })).not.toThrow();
     });
 
-    it('should register style:error event handler', () => {
+    it('should register style:error event handler', async () => {
       const kernel = createTestKernel();
       kernel.use(semanticPlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('style:error', { text: 'Error!' })).not.toThrow();
     });
 
-    it('should register style:warning event handler', () => {
+    it('should register style:warning event handler', async () => {
       const kernel = createTestKernel();
       kernel.use(semanticPlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('style:warning', { text: 'Warning!' })).not.toThrow();
     });
 
-    it('should register style:info event handler', () => {
+    it('should register style:info event handler', async () => {
       const kernel = createTestKernel();
       kernel.use(semanticPlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('style:info', { text: 'Info!' })).not.toThrow();
     });
 
-    it('should register style:debug event handler', () => {
+    it('should register style:debug event handler', async () => {
       const kernel = createTestKernel();
       kernel.use(semanticPlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('style:debug', { text: 'Debug!' })).not.toThrow();
     });
@@ -332,10 +332,10 @@ describe('Optional Plugins', () => {
       expect(plugin.version).toBe('1.0.0');
     });
 
-    it('should install with default options', () => {
+    it('should install with default options', async () => {
       const kernel = createTestKernel();
       kernel.use(boxPlugin());
-      kernel.init();
+      await kernel.init();
 
       const ctx = kernel.getContext() as any;
       expect(ctx.box).toBeDefined();
@@ -344,36 +344,36 @@ describe('Optional Plugins', () => {
       expect(ctx.box.padding).toBe(1);
     });
 
-    it('should install with custom border', () => {
+    it('should install with custom border', async () => {
       const kernel = createTestKernel();
       kernel.use(boxPlugin({ border: 'double' }));
-      kernel.init();
+      await kernel.init();
 
       const ctx = kernel.getContext() as any;
       expect(ctx.box.border).toBe('double');
     });
 
-    it('should install with custom padding', () => {
+    it('should install with custom padding', async () => {
       const kernel = createTestKernel();
       kernel.use(boxPlugin({ padding: 2 }));
-      kernel.init();
+      await kernel.init();
 
       const ctx = kernel.getContext() as any;
       expect(ctx.box.padding).toBe(2);
     });
 
-    it('should register style:box event handler', () => {
+    it('should register style:box event handler', async () => {
       const kernel = createTestKernel();
       kernel.use(boxPlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('style:box', { text: 'Hello' })).not.toThrow();
     });
 
-    it('should have borders configuration', () => {
+    it('should have borders configuration', async () => {
       const kernel = createTestKernel();
       kernel.use(boxPlugin());
-      kernel.init();
+      await kernel.init();
 
       const ctx = kernel.getContext() as any;
       expect(ctx.box.borders).toBeDefined();
@@ -384,42 +384,42 @@ describe('Optional Plugins', () => {
       expect(ctx.box.borders.classic).toBeDefined();
     });
 
-    it('should handle bgColor option', () => {
+    it('should handle bgColor option', async () => {
       const kernel = createTestKernel();
       kernel.use(boxPlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('style:box', { text: 'Hello', bgColor: '#FF0000' })).not.toThrow();
     });
 
-    it('should handle invalid bgColor gracefully', () => {
+    it('should handle invalid bgColor gracefully', async () => {
       const kernel = createTestKernel();
       kernel.use(boxPlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('style:box', { text: 'Hello', bgColor: 'invalid' })).not.toThrow();
     });
 
-    it('should handle multiline text', () => {
+    it('should handle multiline text', async () => {
       const kernel = createTestKernel();
       kernel.use(boxPlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('style:box', { text: 'Line 1\nLine 2\nLine 3' })).not.toThrow();
     });
 
-    it('should handle custom border option', () => {
+    it('should handle custom border option', async () => {
       const kernel = createTestKernel();
       kernel.use(boxPlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('style:box', { text: 'Hello', border: 'rounded' })).not.toThrow();
     });
 
-    it('should handle custom padding option', () => {
+    it('should handle custom padding option', async () => {
       const kernel = createTestKernel();
       kernel.use(boxPlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('style:box', { text: 'Hello', padding: 3 })).not.toThrow();
     });
@@ -432,20 +432,20 @@ describe('Optional Plugins', () => {
       expect(plugin.version).toBe('1.0.0');
     });
 
-    it('should install and update context', () => {
+    it('should install and update context', async () => {
       const kernel = createTestKernel();
       kernel.use(templatePlugin());
-      kernel.init();
+      await kernel.init();
 
       const ctx = kernel.getContext() as any;
       expect(ctx.template).toBeDefined();
       expect(ctx.template.enabled).toBe(true);
     });
 
-    it('should register style:template event handler', () => {
+    it('should register style:template event handler', async () => {
       const kernel = createTestKernel();
       kernel.use(templatePlugin());
-      kernel.init();
+      await kernel.init();
 
       const strings = ['Hello ', '!'] as unknown as TemplateStringsArray;
       Object.defineProperty(strings, 'raw', { value: strings });
@@ -455,10 +455,10 @@ describe('Optional Plugins', () => {
       })).not.toThrow();
     });
 
-    it('should handle non-string values', () => {
+    it('should handle non-string values', async () => {
       const kernel = createTestKernel();
       kernel.use(templatePlugin());
-      kernel.init();
+      await kernel.init();
 
       const strings = ['Count: ', ''] as unknown as TemplateStringsArray;
       Object.defineProperty(strings, 'raw', { value: strings });
@@ -468,10 +468,10 @@ describe('Optional Plugins', () => {
       })).not.toThrow();
     });
 
-    it('should handle style expressions', () => {
+    it('should handle style expressions', async () => {
       const kernel = createTestKernel();
       kernel.use(templatePlugin());
-      kernel.init();
+      await kernel.init();
 
       const strings = ['', ''] as unknown as TemplateStringsArray;
       Object.defineProperty(strings, 'raw', { value: strings });
@@ -481,10 +481,10 @@ describe('Optional Plugins', () => {
       })).not.toThrow();
     });
 
-    it('should handle invalid style expressions', () => {
+    it('should handle invalid style expressions', async () => {
       const kernel = createTestKernel();
       kernel.use(templatePlugin());
-      kernel.init();
+      await kernel.init();
 
       const strings = ['', ''] as unknown as TemplateStringsArray;
       Object.defineProperty(strings, 'raw', { value: strings });
@@ -494,10 +494,10 @@ describe('Optional Plugins', () => {
       })).not.toThrow();
     });
 
-    it('should handle deeply nested style path', () => {
+    it('should handle deeply nested style path', async () => {
       const kernel = createTestKernel();
       kernel.use(templatePlugin());
-      kernel.init();
+      await kernel.init();
 
       const strings = ['', ''] as unknown as TemplateStringsArray;
       Object.defineProperty(strings, 'raw', { value: strings });
@@ -507,10 +507,10 @@ describe('Optional Plugins', () => {
       })).not.toThrow();
     });
 
-    it('should handle style expression with valid path to non-function', () => {
+    it('should handle style expression with valid path to non-function', async () => {
       const kernel = createTestKernel();
       kernel.use(templatePlugin());
-      kernel.init();
+      await kernel.init();
 
       const strings = ['', ''] as unknown as TemplateStringsArray;
       Object.defineProperty(strings, 'raw', { value: strings });
@@ -521,10 +521,10 @@ describe('Optional Plugins', () => {
       })).not.toThrow();
     });
 
-    it('should handle parseStyleExpression with invalid path returning text', () => {
+    it('should handle parseStyleExpression with invalid path returning text', async () => {
       const kernel = createTestKernel();
       kernel.use(templatePlugin());
-      kernel.init();
+      await kernel.init();
 
       const strings = ['', ''] as unknown as TemplateStringsArray;
       Object.defineProperty(strings, 'raw', { value: strings });
@@ -535,10 +535,10 @@ describe('Optional Plugins', () => {
       })).not.toThrow();
     });
 
-    it('should handle valid function path in parseStyleExpression', () => {
+    it('should handle valid function path in parseStyleExpression', async () => {
       const kernel = createTestKernel();
       kernel.use(templatePlugin());
-      kernel.init();
+      await kernel.init();
 
       const strings = ['', ''] as unknown as TemplateStringsArray;
       Object.defineProperty(strings, 'raw', { value: strings });
@@ -550,7 +550,7 @@ describe('Optional Plugins', () => {
       })).not.toThrow();
     });
 
-    it('should call function when parseStyleExpression resolves to a function', () => {
+    it('should call function when parseStyleExpression resolves to a function', async () => {
       // Create kernel with a custom function in context
       const kernel = createKernel<PigmentContext, PigmentEvents>({
         context: {
@@ -569,7 +569,7 @@ describe('Optional Plugins', () => {
         } as any
       });
       kernel.use(templatePlugin());
-      kernel.init();
+      await kernel.init();
 
       const strings = ['', ''] as unknown as TemplateStringsArray;
       Object.defineProperty(strings, 'raw', { value: strings });
@@ -582,10 +582,10 @@ describe('Optional Plugins', () => {
   });
 
   describe('gradientPlugin - additional coverage', () => {
-    it('should handle color index fallback for invalid colors', () => {
+    it('should handle color index fallback for invalid colors', async () => {
       const kernel = createTestKernel();
       kernel.use(gradientPlugin({ steps: 3 }));
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('style:gradient', {
         start: '#FF0000',
@@ -595,10 +595,10 @@ describe('Optional Plugins', () => {
       })).not.toThrow();
     });
 
-    it('should handle empty text in gradient', () => {
+    it('should handle empty text in gradient', async () => {
       const kernel = createTestKernel();
       kernel.use(gradientPlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('style:gradient', {
         start: '#FF0000',
@@ -607,10 +607,10 @@ describe('Optional Plugins', () => {
       })).not.toThrow();
     });
 
-    it('should handle single character text in gradient', () => {
+    it('should handle single character text in gradient', async () => {
       const kernel = createTestKernel();
       kernel.use(gradientPlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('style:gradient', {
         start: '#FF0000',
@@ -619,18 +619,18 @@ describe('Optional Plugins', () => {
       })).not.toThrow();
     });
 
-    it('should handle empty text in rainbow', () => {
+    it('should handle empty text in rainbow', async () => {
       const kernel = createTestKernel();
       kernel.use(gradientPlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('style:rainbow', { text: '' })).not.toThrow();
     });
 
-    it('should return text when start or end color is invalid', () => {
+    it('should return text when start or end color is invalid', async () => {
       const kernel = createTestKernel();
       kernel.use(gradientPlugin());
-      kernel.init();
+      await kernel.init();
 
       // Test with both invalid colors - should return text unchanged
       expect(() => kernel.emit('style:gradient', {
@@ -640,10 +640,10 @@ describe('Optional Plugins', () => {
       })).not.toThrow();
     });
 
-    it('should handle color index out of bounds gracefully', () => {
+    it('should handle color index out of bounds gracefully', async () => {
       const kernel = createTestKernel();
       kernel.use(gradientPlugin({ steps: 2 }));
-      kernel.init();
+      await kernel.init();
 
       // Use very short steps to potentially trigger out of bounds
       expect(() => kernel.emit('style:gradient', {
@@ -654,10 +654,10 @@ describe('Optional Plugins', () => {
       })).not.toThrow();
     });
 
-    it('should handle rainbow with colors array edge case', () => {
+    it('should handle rainbow with colors array edge case', async () => {
       const kernel = createTestKernel();
       kernel.use(gradientPlugin({ steps: 3 }));
-      kernel.init();
+      await kernel.init();
 
       // Test with text longer than steps
       expect(() => kernel.emit('style:rainbow', {
@@ -666,10 +666,10 @@ describe('Optional Plugins', () => {
       })).not.toThrow();
     });
 
-    it('should parse rgb format colors', () => {
+    it('should parse rgb format colors', async () => {
       const kernel = createTestKernel();
       kernel.use(gradientPlugin());
-      kernel.init();
+      await kernel.init();
 
       // Test with rgb() format
       expect(() => kernel.emit('style:gradient', {
@@ -679,10 +679,10 @@ describe('Optional Plugins', () => {
       })).not.toThrow();
     });
 
-    it('should handle invalid rgb format', () => {
+    it('should handle invalid rgb format', async () => {
       const kernel = createTestKernel();
       kernel.use(gradientPlugin());
-      kernel.init();
+      await kernel.init();
 
       // Invalid rgb format should return text unchanged
       expect(() => kernel.emit('style:gradient', {
@@ -692,10 +692,10 @@ describe('Optional Plugins', () => {
       })).not.toThrow();
     });
 
-    it('should handle rainbow with steps=0 (empty colors array)', () => {
+    it('should handle rainbow with steps=0 (empty colors array)', async () => {
       const kernel = createTestKernel();
       kernel.use(gradientPlugin({ steps: 0 }));
-      kernel.init();
+      await kernel.init();
 
       // With steps=0, colors array is empty, triggering the else branch
       expect(() => kernel.emit('style:rainbow', {
@@ -704,10 +704,10 @@ describe('Optional Plugins', () => {
       })).not.toThrow();
     });
 
-    it('should handle gradient with steps=0 (empty colors array)', () => {
+    it('should handle gradient with steps=0 (empty colors array)', async () => {
       const kernel = createTestKernel();
       kernel.use(gradientPlugin({ steps: 0 }));
-      kernel.init();
+      await kernel.init();
 
       // With steps=0, colors array is empty, triggering the else branch
       expect(() => kernel.emit('style:gradient', {
@@ -718,10 +718,10 @@ describe('Optional Plugins', () => {
       })).not.toThrow();
     });
 
-    it('should handle color without # or rgb( prefix (fallback hexToRgb path)', () => {
+    it('should handle color without # or rgb( prefix (fallback hexToRgb path)', async () => {
       const kernel = createTestKernel();
       kernel.use(gradientPlugin());
-      kernel.init();
+      await kernel.init();
 
       // Test with valid # prefix for start, and without prefix for end
       // This triggers the fallback hexToRgb(end) branch
@@ -741,7 +741,7 @@ describe('Optional Plugins', () => {
   });
 
   describe('boxPlugin - additional coverage', () => {
-    it('should handle missing hexToRgb utility for bgColor by triggering error path', () => {
+    it('should handle missing hexToRgb utility for bgColor by triggering error path', async () => {
       const kernelNoUtils = createKernel<PigmentContext, PigmentEvents>({
         context: {
           colorSupport: { level: 3, hasBasic: true, has256: true, has16m: true },
@@ -752,17 +752,17 @@ describe('Optional Plugins', () => {
         }
       });
       kernelNoUtils.use(boxPlugin());
-      kernelNoUtils.init();
+      await kernelNoUtils.init();
 
       // This triggers the error path for missing hexToRgb
       kernelNoUtils.emit('style:box', { text: 'Hello', bgColor: '#FF0000' });
       expect(true).toBe(true);
     });
 
-    it('should handle invalid bgColor by returning result without color', () => {
+    it('should handle invalid bgColor by returning result without color', async () => {
       const kernel = createTestKernel();
       kernel.use(boxPlugin());
-      kernel.init();
+      await kernel.init();
 
       // This triggers the invalid bgColor path where hexToRgb returns null
       expect(() => kernel.emit('style:box', { text: 'Hello', bgColor: 'invalid-color' })).not.toThrow();
@@ -770,17 +770,17 @@ describe('Optional Plugins', () => {
   });
 
   describe('themePlugin - additional coverage', () => {
-    it('should handle unknown theme color type by triggering error path', () => {
+    it('should handle unknown theme color type by triggering error path', async () => {
       const kernel = createTestKernel();
       kernel.use(themePlugin());
-      kernel.init();
+      await kernel.init();
 
       // This triggers the error path for unknown theme color type
       kernel.emit('style:theme', { type: 'unknownType', text: 'test' });
       expect(true).toBe(true);
     });
 
-    it('should handle missing hexToRgb utility by triggering error path', () => {
+    it('should handle missing hexToRgb utility by triggering error path', async () => {
       const kernelNoUtils = createKernel<PigmentContext, PigmentEvents>({
         context: {
           colorSupport: { level: 3, hasBasic: true, has256: true, has16m: true },
@@ -791,14 +791,14 @@ describe('Optional Plugins', () => {
         }
       });
       kernelNoUtils.use(themePlugin());
-      kernelNoUtils.init();
+      await kernelNoUtils.init();
 
       // This triggers the error path for missing hexToRgb
       kernelNoUtils.emit('style:theme', { type: 'keyword', text: 'test' });
       expect(true).toBe(true);
     });
 
-    it('should return text when hexToRgb returns null for invalid color', () => {
+    it('should return text when hexToRgb returns null for invalid color', async () => {
       const kernel = createTestKernel();
       // Use custom theme with invalid hex color
       kernel.use(themePlugin({
@@ -813,7 +813,7 @@ describe('Optional Plugins', () => {
           info: '#00FFFF'
         }
       }));
-      kernel.init();
+      await kernel.init();
 
       // This should trigger the null check path for hexToRgb result
       expect(() => kernel.emit('style:theme', { type: 'keyword', text: 'test' })).not.toThrow();

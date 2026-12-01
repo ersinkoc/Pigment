@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { createKernel } from '@oxog/plugin';
 import type { PigmentContext, PigmentEvents } from '../../../src/types';
 import { hexToRgb } from '../../../src/utils/hex-to-rgb';
@@ -39,10 +39,10 @@ describe('Core Plugins', () => {
       expect(plugin.version).toBe('1.0.0');
     });
 
-    it('should install and update context with colors', () => {
+    it('should install and update context with colors', async () => {
       const kernel = createTestKernel();
       kernel.use(baseColorsPlugin());
-      kernel.init();
+      await kernel.init();
 
       const ctx = kernel.getContext();
       expect(ctx.colors).toBeDefined();
@@ -51,10 +51,10 @@ describe('Core Plugins', () => {
       expect(ctx.colors?.all).toBeDefined();
     });
 
-    it('should include standard foreground colors', () => {
+    it('should include standard foreground colors', async () => {
       const kernel = createTestKernel();
       kernel.use(baseColorsPlugin());
-      kernel.init();
+      await kernel.init();
 
       const ctx = kernel.getContext();
       expect(ctx.colors?.foreground.red).toBe(31);
@@ -67,10 +67,10 @@ describe('Core Plugins', () => {
       expect(ctx.colors?.foreground.black).toBe(30);
     });
 
-    it('should include bright foreground colors', () => {
+    it('should include bright foreground colors', async () => {
       const kernel = createTestKernel();
       kernel.use(baseColorsPlugin());
-      kernel.init();
+      await kernel.init();
 
       const ctx = kernel.getContext();
       expect(ctx.colors?.foreground.redBright).toBe(91);
@@ -83,10 +83,10 @@ describe('Core Plugins', () => {
       expect(ctx.colors?.foreground.blackBright).toBe(90);
     });
 
-    it('should include background colors', () => {
+    it('should include background colors', async () => {
       const kernel = createTestKernel();
       kernel.use(baseColorsPlugin());
-      kernel.init();
+      await kernel.init();
 
       const ctx = kernel.getContext();
       expect(ctx.colors?.background.bgRed).toBe(41);
@@ -94,10 +94,10 @@ describe('Core Plugins', () => {
       expect(ctx.colors?.background.bgBlue).toBe(44);
     });
 
-    it('should include bright background colors', () => {
+    it('should include bright background colors', async () => {
       const kernel = createTestKernel();
       kernel.use(baseColorsPlugin());
-      kernel.init();
+      await kernel.init();
 
       const ctx = kernel.getContext();
       expect(ctx.colors?.background.bgRedBright).toBe(101);
@@ -105,10 +105,10 @@ describe('Core Plugins', () => {
       expect(ctx.colors?.background.bgBlueBright).toBe(104);
     });
 
-    it('should combine all colors in "all" property', () => {
+    it('should combine all colors in "all" property', async () => {
       const kernel = createTestKernel();
       kernel.use(baseColorsPlugin());
-      kernel.init();
+      await kernel.init();
 
       const ctx = kernel.getContext();
       expect(ctx.colors?.all.red).toBe(31);
@@ -125,19 +125,19 @@ describe('Core Plugins', () => {
       expect(plugin.version).toBe('1.0.0');
     });
 
-    it('should install and update context with modifiers', () => {
+    it('should install and update context with modifiers', async () => {
       const kernel = createTestKernel();
       kernel.use(modifiersPlugin());
-      kernel.init();
+      await kernel.init();
 
       const ctx = kernel.getContext() as any;
       expect(ctx.modifiers).toBeDefined();
     });
 
-    it('should include all standard modifiers', () => {
+    it('should include all standard modifiers', async () => {
       const kernel = createTestKernel();
       kernel.use(modifiersPlugin());
-      kernel.init();
+      await kernel.init();
 
       const ctx = kernel.getContext() as any;
       expect(ctx.modifiers.bold).toEqual({ open: '\x1b[1m', close: '\x1b[22m' });
@@ -158,10 +158,10 @@ describe('Core Plugins', () => {
       expect(plugin.version).toBe('1.0.0');
     });
 
-    it('should install and update context', () => {
+    it('should install and update context', async () => {
       const kernel = createTestKernel();
       kernel.use(ansi256Plugin());
-      kernel.init();
+      await kernel.init();
 
       const ctx = kernel.getContext() as any;
       expect(ctx.ansi256).toBeDefined();
@@ -169,7 +169,7 @@ describe('Core Plugins', () => {
       expect(ctx.ansi256.supports256).toBe(true);
     });
 
-    it('should set supports256 to false when not supported', () => {
+    it('should set supports256 to false when not supported', async () => {
       const kernel = createKernel<PigmentContext, PigmentEvents>({
         context: {
           colorSupport: { level: 1, hasBasic: true, has256: false, has16m: false },
@@ -186,42 +186,42 @@ describe('Core Plugins', () => {
         }
       });
       kernel.use(ansi256Plugin());
-      kernel.init();
+      await kernel.init();
 
       const ctx = kernel.getContext() as any;
       expect(ctx.ansi256.supports256).toBe(false);
     });
 
-    it('should register color:ansi256 event handler', () => {
+    it('should register color:ansi256 event handler', async () => {
       const kernel = createTestKernel();
       kernel.use(ansi256Plugin());
-      kernel.init();
+      await kernel.init();
 
       // Verify the event handler is registered by checking it doesn't throw
       expect(() => kernel.emit('color:ansi256', { code: 196, background: false })).not.toThrow();
     });
 
-    it('should handle invalid ANSI 256 code', () => {
+    it('should handle invalid ANSI 256 code', async () => {
       const kernel = createTestKernel();
       kernel.use(ansi256Plugin());
-      kernel.init();
+      await kernel.init();
 
       // Should emit error event for invalid code
       expect(() => kernel.emit('color:ansi256', { code: -1, background: false })).not.toThrow();
     });
 
-    it('should handle code > 255', () => {
+    it('should handle code > 255', async () => {
       const kernel = createTestKernel();
       kernel.use(ansi256Plugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('color:ansi256', { code: 300, background: false })).not.toThrow();
     });
 
-    it('should handle background ANSI 256', () => {
+    it('should handle background ANSI 256', async () => {
       const kernel = createTestKernel();
       kernel.use(ansi256Plugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('color:ansi256', { code: 196, background: true })).not.toThrow();
     });
@@ -234,10 +234,10 @@ describe('Core Plugins', () => {
       expect(plugin.version).toBe('1.0.0');
     });
 
-    it('should install and update context', () => {
+    it('should install and update context', async () => {
       const kernel = createTestKernel();
       kernel.use(trueColorPlugin());
-      kernel.init();
+      await kernel.init();
 
       const ctx = kernel.getContext() as any;
       expect(ctx.trueColor).toBeDefined();
@@ -245,7 +245,7 @@ describe('Core Plugins', () => {
       expect(ctx.trueColor.supports16m).toBe(true);
     });
 
-    it('should set supports16m to false when not supported', () => {
+    it('should set supports16m to false when not supported', async () => {
       const kernel = createKernel<PigmentContext, PigmentEvents>({
         context: {
           colorSupport: { level: 2, hasBasic: true, has256: true, has16m: false },
@@ -262,32 +262,32 @@ describe('Core Plugins', () => {
         }
       });
       kernel.use(trueColorPlugin());
-      kernel.init();
+      await kernel.init();
 
       const ctx = kernel.getContext() as any;
       expect(ctx.trueColor.supports16m).toBe(false);
     });
 
-    it('should register color:rgb event handler', () => {
+    it('should register color:rgb event handler', async () => {
       const kernel = createTestKernel();
       kernel.use(trueColorPlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('color:rgb', { r: 255, g: 0, b: 0, background: false })).not.toThrow();
     });
 
-    it('should register color:hex event handler', () => {
+    it('should register color:hex event handler', async () => {
       const kernel = createTestKernel();
       kernel.use(trueColorPlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('color:hex', { hex: '#FF0000', background: false })).not.toThrow();
     });
 
-    it('should register color:hsl event handler', () => {
+    it('should register color:hsl event handler', async () => {
       const kernel = createTestKernel();
       kernel.use(trueColorPlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('color:hsl', { h: 0, s: 100, l: 50, background: false })).not.toThrow();
     });
@@ -300,20 +300,20 @@ describe('Core Plugins', () => {
       expect(plugin.version).toBe('1.0.0');
     });
 
-    it('should install and update context', () => {
+    it('should install and update context', async () => {
       const kernel = createTestKernel();
       kernel.use(nestingPlugin());
-      kernel.init();
+      await kernel.init();
 
       const ctx = kernel.getContext() as any;
       expect(ctx.nesting).toBeDefined();
       expect(ctx.nesting.enabled).toBe(true);
     });
 
-    it('should register style:nest event handler', () => {
+    it('should register style:nest event handler', async () => {
       const kernel = createTestKernel();
       kernel.use(nestingPlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('style:nest', {
         innerText: 'test',
@@ -336,10 +336,10 @@ describe('Core Plugins', () => {
       expect(plugin.version).toBe('1.0.0');
     });
 
-    it('should install and update context with environment info', () => {
+    it('should install and update context with environment info', async () => {
       const kernel = createTestKernel();
       kernel.use(environmentPlugin());
-      kernel.init();
+      await kernel.init();
 
       const ctx = kernel.getContext() as any;
       expect(ctx.environment).toBeDefined();
@@ -349,79 +349,79 @@ describe('Core Plugins', () => {
       expect(typeof ctx.environment.term).toBe('string');
     });
 
-    it('should detect NO_COLOR environment variable', () => {
+    it('should detect NO_COLOR environment variable', async () => {
       process.env.NO_COLOR = '1';
       const kernel = createTestKernel();
       kernel.use(environmentPlugin());
-      kernel.init();
+      await kernel.init();
 
       const ctx = kernel.getContext() as any;
       expect(ctx.environment.noColor).toBe(true);
     });
 
-    it('should detect FORCE_COLOR environment variable', () => {
+    it('should detect FORCE_COLOR environment variable', async () => {
       delete process.env.NO_COLOR;
       process.env.FORCE_COLOR = '3';
       const kernel = createTestKernel();
       kernel.use(environmentPlugin());
-      kernel.init();
+      await kernel.init();
 
       const ctx = kernel.getContext() as any;
       expect(ctx.environment.forceColor).toBe(true);
     });
 
-    it('should register environment:check event handler', () => {
+    it('should register environment:check event handler', async () => {
       const kernel = createTestKernel();
       kernel.use(environmentPlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('environment:check', {})).not.toThrow();
     });
 
-    it('should register environment:override event handler', () => {
+    it('should register environment:override event handler', async () => {
       const kernel = createTestKernel();
       kernel.use(environmentPlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('environment:override', { level: 2 })).not.toThrow();
     });
 
-    it('should handle environment:override with noColor', () => {
+    it('should handle environment:override with noColor', async () => {
       const kernel = createTestKernel();
       kernel.use(environmentPlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('environment:override', { noColor: true })).not.toThrow();
     });
 
-    it('should handle environment:override with forceColor', () => {
+    it('should handle environment:override with forceColor', async () => {
       const kernel = createTestKernel();
       kernel.use(environmentPlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('environment:override', { forceColor: true, level: 3 })).not.toThrow();
     });
 
-    it('should handle environment:check in CI', () => {
+    it('should handle environment:check in CI', async () => {
       process.env.CI = 'true';
       delete process.env.NO_COLOR;
       delete process.env.FORCE_COLOR;
 
       const kernel = createTestKernel();
       kernel.use(environmentPlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('environment:check', {})).not.toThrow();
     });
 
-    it('should return level 0 when noColor is true in environment:check', () => {
+    it('should return level 0 when noColor is true in environment:check', async () => {
       process.env.NO_COLOR = '1';
       delete process.env.FORCE_COLOR;
       delete process.env.CI;
 
       const kernel = createTestKernel();
       kernel.use(environmentPlugin());
-      kernel.init();
+      await kernel.init();
 
       // The event handler should detect noColor and return level 0
       const ctx = kernel.getContext() as any;
@@ -431,14 +431,14 @@ describe('Core Plugins', () => {
       expect(() => kernel.emit('environment:check', {})).not.toThrow();
     });
 
-    it('should return forced level when forceColor is true in environment:check', () => {
+    it('should return forced level when forceColor is true in environment:check', async () => {
       delete process.env.NO_COLOR;
       process.env.FORCE_COLOR = '2';
       delete process.env.CI;
 
       const kernel = createTestKernel();
       kernel.use(environmentPlugin());
-      kernel.init();
+      await kernel.init();
 
       const ctx = kernel.getContext() as any;
       expect(ctx.environment.forceColor).toBe(true);
@@ -447,19 +447,19 @@ describe('Core Plugins', () => {
       expect(() => kernel.emit('environment:check', {})).not.toThrow();
     });
 
-    it('should detect CI environment status', () => {
+    it('should detect CI environment status', async () => {
       // The CI detection happens at plugin install time
       // We just verify that the environment property is set
       const kernel = createTestKernel();
       kernel.use(environmentPlugin());
-      kernel.init();
+      await kernel.init();
 
       const ctx = kernel.getContext() as any;
       expect(ctx.environment).toBeDefined();
       expect(typeof ctx.environment.isCI).toBe('boolean');
     });
 
-    it('should trigger CI code path in environment:check', () => {
+    it('should trigger CI code path in environment:check', async () => {
       delete process.env.NO_COLOR;
       delete process.env.FORCE_COLOR;
 
@@ -467,27 +467,27 @@ describe('Core Plugins', () => {
       // Set up a new kernel specifically for this test
       const kernel = createTestKernel();
       kernel.use(environmentPlugin());
-      kernel.init();
+      await kernel.init();
 
       // Even if CI is not detected, we still emit the event to exercise the handler
       expect(() => kernel.emit('environment:check', {})).not.toThrow();
     });
 
-    it('should handle environment:override with noColor=false', () => {
+    it('should handle environment:override with noColor=false', async () => {
       const kernel = createTestKernel();
       kernel.use(environmentPlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('environment:override', { noColor: false })).not.toThrow();
     });
 
-    it('should use empty string when TERM is undefined', () => {
+    it('should use empty string when TERM is undefined', async () => {
       const originalTerm = process.env.TERM;
       delete process.env.TERM;
 
       const kernel = createTestKernel();
       kernel.use(environmentPlugin());
-      kernel.init();
+      await kernel.init();
 
       const ctx = kernel.getContext() as any;
       expect(ctx.environment.term).toBe('');
@@ -498,14 +498,14 @@ describe('Core Plugins', () => {
       }
     });
 
-    it('should handle forceColor check when FORCE_COLOR is deleted after install', () => {
+    it('should handle forceColor check when FORCE_COLOR is deleted after install', async () => {
       // Set FORCE_COLOR at install time
       process.env.FORCE_COLOR = '2';
       delete process.env.NO_COLOR;
 
       const kernel = createTestKernel();
       kernel.use(environmentPlugin());
-      kernel.init();
+      await kernel.init();
 
       // env.forceColor is now true
       const ctx = kernel.getContext() as any;
@@ -518,7 +518,7 @@ describe('Core Plugins', () => {
       expect(() => kernel.emit('environment:check', {})).not.toThrow();
     });
 
-    it('should detect color support when context has no colorSupport', () => {
+    it('should detect color support when context has no colorSupport', async () => {
       // Create kernel WITHOUT colorSupport to trigger detectColorSupport fallback
       const kernel = createKernel<PigmentContext, PigmentEvents>({
         context: {
@@ -537,7 +537,7 @@ describe('Core Plugins', () => {
       });
 
       kernel.use(environmentPlugin());
-      kernel.init();
+      await kernel.init();
 
       // The environment plugin should have detected colorSupport via fallback
       const ctx = kernel.getContext() as any;
@@ -546,7 +546,7 @@ describe('Core Plugins', () => {
   });
 
   describe('ansi256Plugin - additional coverage', () => {
-    it('should handle colorSupport with undefined has256', () => {
+    it('should handle colorSupport with undefined has256', async () => {
       const kernel = createKernel<PigmentContext, PigmentEvents>({
         context: {
           colorSupport: { level: 1, hasBasic: true } as any, // has256 is undefined
@@ -563,14 +563,14 @@ describe('Core Plugins', () => {
         }
       });
       kernel.use(ansi256Plugin());
-      kernel.init();
+      await kernel.init();
 
       const ctx = kernel.getContext() as any;
       // When has256 is undefined, should default to false via ??
       expect(ctx.ansi256.supports256).toBe(false);
     });
 
-    it('should handle colorSupport being undefined', () => {
+    it('should handle colorSupport being undefined', async () => {
       const kernel = createKernel<PigmentContext, PigmentEvents>({
         context: {
           colorSupport: undefined as any,
@@ -587,7 +587,7 @@ describe('Core Plugins', () => {
         }
       });
       kernel.use(ansi256Plugin());
-      kernel.init();
+      await kernel.init();
 
       const ctx = kernel.getContext() as any;
       // When colorSupport is undefined, should default to false via ?. and ??
@@ -634,7 +634,7 @@ describe('Core Plugins', () => {
         }
       });
       kernel.use(envPlugin());
-      kernel.init();
+      await kernel.init();
 
       // This hits line 57: return { level: colorSupport.level, enabled: colorSupport.level > 0 }
       expect(() => kernel.emit('environment:check', {})).not.toThrow();
@@ -671,7 +671,7 @@ describe('Core Plugins', () => {
         }
       });
       kernel.use(envPlugin());
-      kernel.init();
+      await kernel.init();
 
       // Trigger the CI branch with hasBasic=false
       expect(() => kernel.emit('environment:check', {})).not.toThrow();
@@ -679,7 +679,7 @@ describe('Core Plugins', () => {
   });
 
   describe('trueColorPlugin - additional coverage', () => {
-    it('should handle colorSupport with undefined has16m', () => {
+    it('should handle colorSupport with undefined has16m', async () => {
       const kernel = createKernel<PigmentContext, PigmentEvents>({
         context: {
           colorSupport: { level: 2, hasBasic: true, has256: true } as any, // has16m is undefined
@@ -696,14 +696,14 @@ describe('Core Plugins', () => {
         }
       });
       kernel.use(trueColorPlugin());
-      kernel.init();
+      await kernel.init();
 
       const ctx = kernel.getContext() as any;
       // When has16m is undefined, should default to false via ??
       expect(ctx.trueColor.supports16m).toBe(false);
     });
 
-    it('should handle colorSupport being undefined', () => {
+    it('should handle colorSupport being undefined', async () => {
       const kernel = createKernel<PigmentContext, PigmentEvents>({
         context: {
           colorSupport: undefined as any,
@@ -720,14 +720,14 @@ describe('Core Plugins', () => {
         }
       });
       kernel.use(trueColorPlugin());
-      kernel.init();
+      await kernel.init();
 
       const ctx = kernel.getContext() as any;
       // When colorSupport is undefined, should default to false via ?. and ??
       expect(ctx.trueColor.supports16m).toBe(false);
     });
 
-    it('should handle missing hexToRgb utility by triggering error path', () => {
+    it('should handle missing hexToRgb utility by triggering error path', async () => {
       const kernelNoUtils = createKernel<PigmentContext, PigmentEvents>({
         context: {
           colorSupport: { level: 3, hasBasic: true, has256: true, has16m: true },
@@ -738,7 +738,7 @@ describe('Core Plugins', () => {
         }
       });
       kernelNoUtils.use(trueColorPlugin());
-      kernelNoUtils.init();
+      await kernelNoUtils.init();
 
       // The emit call will invoke the handler that checks for utils
       // Even if it doesn't throw, it exercises the code path
@@ -747,7 +747,7 @@ describe('Core Plugins', () => {
       expect(true).toBe(true);
     });
 
-    it('should handle missing hslToRgb utility by triggering error path', () => {
+    it('should handle missing hslToRgb utility by triggering error path', async () => {
       const kernelNoHsl = createKernel<PigmentContext, PigmentEvents>({
         context: {
           colorSupport: { level: 3, hasBasic: true, has256: true, has16m: true },
@@ -764,17 +764,17 @@ describe('Core Plugins', () => {
         }
       });
       kernelNoHsl.use(trueColorPlugin());
-      kernelNoHsl.init();
+      await kernelNoHsl.init();
 
       // The emit call will invoke the handler that checks for hslToRgb
       kernelNoHsl.emit('color:hsl', { h: 0, s: 100, l: 50, background: false });
       expect(true).toBe(true);
     });
 
-    it('should handle invalid hex color gracefully', () => {
+    it('should handle invalid hex color gracefully', async () => {
       const kernel = createTestKernel();
       kernel.use(trueColorPlugin());
-      kernel.init();
+      await kernel.init();
 
       // hexToRgb throws ColorError for invalid hex, kernel handles the error
       // Just verify it doesn't crash the process
@@ -782,46 +782,46 @@ describe('Core Plugins', () => {
       expect(true).toBe(true);
     });
 
-    it('should handle invalid RGB values in color:rgb event', () => {
+    it('should handle invalid RGB values in color:rgb event', async () => {
       const kernel = createTestKernel();
       kernel.use(trueColorPlugin());
-      kernel.init();
+      await kernel.init();
 
       // This will trigger the RGB validation error path
       kernel.emit('color:rgb', { r: 300, g: 0, b: 0, background: false });
       expect(true).toBe(true);
     });
 
-    it('should handle negative RGB values in color:rgb event', () => {
+    it('should handle negative RGB values in color:rgb event', async () => {
       const kernel = createTestKernel();
       kernel.use(trueColorPlugin());
-      kernel.init();
+      await kernel.init();
 
       // This will trigger the negative RGB validation error path
       kernel.emit('color:rgb', { r: -1, g: 0, b: 0, background: false });
       expect(true).toBe(true);
     });
 
-    it('should handle background color:rgb event', () => {
+    it('should handle background color:rgb event', async () => {
       const kernel = createTestKernel();
       kernel.use(trueColorPlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('color:rgb', { r: 255, g: 0, b: 0, background: true })).not.toThrow();
     });
 
-    it('should handle background color:hex event', () => {
+    it('should handle background color:hex event', async () => {
       const kernel = createTestKernel();
       kernel.use(trueColorPlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('color:hex', { hex: '#FF0000', background: true })).not.toThrow();
     });
 
-    it('should handle background color:hsl event', () => {
+    it('should handle background color:hsl event', async () => {
       const kernel = createTestKernel();
       kernel.use(trueColorPlugin());
-      kernel.init();
+      await kernel.init();
 
       expect(() => kernel.emit('color:hsl', { h: 0, s: 100, l: 50, background: true })).not.toThrow();
     });

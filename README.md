@@ -10,7 +10,7 @@ Terminal styling with a micro-kernel plugin architecture and a Chalk-style chain
 
 ## Features
 
-- **@oxog only** - Depends only on `@oxog/plugin` and `@oxog/types`
+- **Zero runtime dependencies** - The `@oxog/plugin` kernel and `@oxog/types` are bundled into the build
 - **Universal Runtime** - Works in Node.js and browsers with same API
 - **Micro-Kernel Architecture** - Plugin system for extensibility
 - **Chalk-style API** - Chainable default export (`chalk.red.bold('x')`) with a settable `level`; close to Chalk v5, not a full drop-in
@@ -398,22 +398,15 @@ interface Pigment {
 | Module Format | ESM + CJS |
 | Node.js | >= 18 |
 | TypeScript | >= 5.0 |
-| `dist/index.js` | ~70 KB, ~15 KB gzipped (bundles `@oxog/plugin`) |
+| `dist/index.js` | ~70 KB, ~15 KB gzipped (bundles `@oxog/plugin` and `@oxog/types`) |
 | `dist/plugins/index.js` | ~62 KB, ~14 KB gzipped |
 | Test Coverage | 100% (enforced) |
 
 ## Dependencies
 
-```json
-{
-  "dependencies": {
-    "@oxog/plugin": "^1.1.0",
-    "@oxog/types": "^1.1.2"
-  }
-}
-```
-
-**@oxog ecosystem only** - Only @oxog packages as dependencies, no external libraries.
+None at runtime. The `@oxog/plugin` micro-kernel and the `@oxog/types` code and
+types Pigment uses are bundled into `dist` (JavaScript and type declarations),
+so installing `@oxog/pigment` installs nothing else.
 
 ## License
 

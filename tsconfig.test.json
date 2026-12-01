@@ -15,7 +15,7 @@
   "exclude": [
     "node_modules",
     "dist",
-    "tests/package-import.mts",
-    "tests/package-require.cts"
+    // Type-checked against the packed archive by tests/package/types.mjs
+    "tests/package"
   ]
 }

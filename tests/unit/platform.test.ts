@@ -1,9 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { detectPlatform, isNode, isBrowser, isWindows, isCI, hasTTY } from '../../src/utils/platform';
+import { detectPlatform, isNode, isBrowser, isWindows, hasTTY } from '../../src/utils/platform';
 
 describe('Platform Detection', () => {
   const originalEnv = { ...process.env };
-  const originalPlatform = process.platform;
 
   beforeEach(() => {
     vi.resetModules();

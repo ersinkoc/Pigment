@@ -6,6 +6,13 @@
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "plugins": [
+        "./dist/plugins/index.d.ts"
+      ]
+    }
+  },
   "exports": {
     ".": {
       "import": {
@@ -28,13 +35,15 @@
         "default": "./dist/plugins/index.cjs"
       },
       "default": "./dist/plugins/index.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
     "README.md",
     "LICENSE"
   ],
+  "sideEffects": false,
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
@@ -75,20 +84,21 @@
     "url": "https://github.com/ersinkoc/Pigment/issues"
   },
   "engines": {
-    "node": ">=18.0.0"
-  },
-  "dependencies": {
-    "@oxog/plugin": "^1.1.0",
-    "@oxog/types": "^1.1.2"
+    "node": ">=18"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
     "@eslint/js": "10.0.1",
+    "@oxog/plugin": "^1.1.0",
+    "@oxog/types": "^1.1.2",
     "@types/node": "^20.0.0",
     "@vitest/coverage-v8": "^4.1.12",
     "eslint": "10.16.0",
+    "globals": "^17.0.0",
     "prettier": "^3.0.0",
-    "tsup": "^8.0.0",
-    "typescript": "^5.0.0",
+    "publint": "^0.3.25",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3",
     "typescript-eslint": "8.74.0",
     "vitest": "^4.1.12"
   },

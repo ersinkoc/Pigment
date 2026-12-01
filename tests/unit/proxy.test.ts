@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { createProxyPigment } from '../../src/core/proxy';
 import { createKernel } from '@oxog/plugin';
 import type { PigmentContext, PigmentEvents } from '../../src/types';
@@ -10,7 +10,7 @@ import { detectColorSupport } from '../../src/utils/color-support';
 describe('createProxyPigment', () => {
   let kernel: ReturnType<typeof createKernel<PigmentContext, PigmentEvents>>;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     kernel = createKernel<PigmentContext, PigmentEvents>({
       context: {
         colorSupport: { level: 3, hasBasic: true, has256: true, has16m: true },
@@ -26,7 +26,7 @@ describe('createProxyPigment', () => {
         }
       }
     });
-    kernel.init();
+    await kernel.init();
   });
 
   describe('Basic functionality', () => {
@@ -48,13 +48,13 @@ describe('createProxyPigment', () => {
 
     it('should handle undefined input', () => {
       const pigment = createProxyPigment(kernel);
-      // @ts-ignore - testing undefined input
+      // @ts-expect-error - testing undefined input
       expect(pigment(undefined)).toBe('');
     });
 
     it('should handle null input', () => {
       const pigment = createProxyPigment(kernel);
-      // @ts-ignore - testing null input
+      // @ts-expect-error - testing null input
       expect(pigment(null)).toBe('');
     });
 
@@ -470,7 +470,7 @@ describe('createProxyPigment', () => {
       expect(result).toBe('test');
     });
 
-    it('should return empty string when color is not supported', () => {
+    it('should return empty string when color is not supported', async () => {
       const noColorKernel = createKernel<PigmentContext, PigmentEvents>({
         context: {
           colorSupport: { level: 0, hasBasic: false, has256: false, has16m: false },
@@ -486,7 +486,7 @@ describe('createProxyPigment', () => {
           }
         }
       });
-      noColorKernel.init();
+      await noColorKernel.init();
       const pigment = createProxyPigment(noColorKernel);
       const result = pigment.visible('test');
       // visible returns empty when colors are not supported
@@ -515,7 +515,7 @@ describe('createProxyPigment', () => {
   });
 
   describe('Missing utilities', () => {
-    it('should throw when hexToRgb utility is not available', () => {
+    it('should throw when hexToRgb utility is not available', async () => {
       const noUtilsKernel = createKernel<PigmentContext, PigmentEvents>({
         context: {
           colorSupport: { level: 3, hasBasic: true, has256: true, has16m: true },
@@ -525,12 +525,12 @@ describe('createProxyPigment', () => {
           utils: undefined
         }
       });
-      noUtilsKernel.init();
+      await noUtilsKernel.init();
       const pigment = createProxyPigment(noUtilsKernel);
       expect(() => pigment.hex('#FF0000')('test')).toThrow('hexToRgb utility not available');
     });
 
-    it('should throw when hslToRgb utility is not available', () => {
+    it('should throw when hslToRgb utility is not available', async () => {
       const noHslKernel = createKernel<PigmentContext, PigmentEvents>({
         context: {
           colorSupport: { level: 3, hasBasic: true, has256: true, has16m: true },
@@ -546,7 +546,7 @@ describe('createProxyPigment', () => {
           }
         }
       });
-      noHslKernel.init();
+      await noHslKernel.init();
       const pigment = createProxyPigment(noHslKernel);
       expect(() => pigment.hsl(0, 100, 50)('test')).toThrow('hslToRgb utility not available');
     });

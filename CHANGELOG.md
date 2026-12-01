@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- No runtime dependencies: `@oxog/plugin` and `@oxog/types` are bundled into the build, JavaScript and type declarations alike, so installing `@oxog/pigment` installs nothing else. The public API and its types are unchanged; `createKernel`, `MaybePromise` and `Unsubscribe` are still exported, now from Pigment's own declarations. Errors thrown by the bundled kernel are instances of a bundled copy of `PluginError`, so `instanceof` against `PluginError` imported from `@oxog/types` is false for them (check `error.name === 'PluginError'` or `error.code === 'PLUGIN_ERROR'`). Because `PigmentKernel` is now Pigment's own copy of the kernel class, a kernel created with `createKernel` from `@oxog/plugin` no longer type-checks as a `PigmentKernel`; use `createKernel` from `@oxog/pigment` for that.
+- `engines.node` is `>=18` (was `>=18.0.0`, same range).
+- Declares `"sideEffects": false`, so bundlers can drop unused imports.
+
+### Added
+- `@oxog/pigment/package.json` is exported.
+- TypeScript projects using `moduleResolution: "node"` (node10) now find the types of `@oxog/pigment/plugins` (`typesVersions`).
+
+### Internal
+- Tooling follows the shared @oxog standard: TypeScript 5.9 with `noUncheckedIndexedAccess`, the shared ESLint config (tests are linted too), the managed package check (publint, attw, packed-archive imports and type checks) and the managed CI and tag-triggered publish workflows.
+
 ## [1.1.1] - 2026-12-01
 
 ### Fixed

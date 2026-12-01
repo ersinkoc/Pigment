@@ -24,7 +24,7 @@ const registry: Registry = (globalRegistry[REGISTRY_KEY] ??= { apis: new WeakMap
 const { apis, roots } = registry;
 
 /** Which plugin provides each instance method. */
-export const PLUGIN_API_PROVIDERS: Readonly<Record<string, string>> = {
+export const PLUGIN_API_PROVIDERS = {
   gradient: 'gradientPlugin',
   rainbow: 'gradientPlugin',
   theme: 'themePlugin',
@@ -35,7 +35,14 @@ export const PLUGIN_API_PROVIDERS: Readonly<Record<string, string>> = {
   debug: 'semanticPlugin',
   box: 'boxPlugin',
   template: 'templatePlugin'
-};
+} as const satisfies Readonly<Record<string, string>>;
+
+/** A method name that an optional plugin adds to an instance. */
+export type PluginApiName = keyof typeof PLUGIN_API_PROVIDERS;
+
+export function isPluginApiName(name: string | symbol): name is PluginApiName {
+  return Object.prototype.hasOwnProperty.call(PLUGIN_API_PROVIDERS, name);
+}
 
 export function registerPluginApi(kernel: object, name: string, value: unknown): void {
   let api = apis.get(kernel);
@@ -62,7 +69,7 @@ export function getRoot(kernel: object): Pigment | undefined {
  * Stand-in for a plugin method whose plugin is not installed: calling it (or,
  * for `theme`, one of its members) explains which plugin to add.
  */
-export function missingPluginApi(name: string): unknown {
+export function missingPluginApi(name: PluginApiName): unknown {
   const plugin = PLUGIN_API_PROVIDERS[name];
   const fail = (): never => {
     throw new PluginError(

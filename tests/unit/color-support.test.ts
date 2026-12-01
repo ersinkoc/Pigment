@@ -1,9 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { detectColorSupport, supportsColor, resetColorSupportCache } from '../../src/utils/color-support';
+import { detectColorSupport, resetColorSupportCache } from '../../src/utils/color-support';
 
 describe('Color Support Detection', () => {
   const originalEnv = { ...process.env };
-  const originalStdout = process.stdout;
 
   beforeEach(() => {
     // Reset the cached color support and terminal hints from the host shell
@@ -217,7 +216,7 @@ describe('Color Support Detection', () => {
       vi.resetModules();
       process.env.FORCE_COLOR = '3';
       delete process.env.NO_COLOR;
-      const { supportsColor: supports, detectColorSupport: detect } = await import('../../src/utils/color-support');
+      const { supportsColor: supports } = await import('../../src/utils/color-support');
 
       const result = supports();
       expect(result).toBeDefined();
@@ -329,7 +328,7 @@ describe('Color Support Detection', () => {
   describe('resetColorSupportCache', () => {
     it('should clear the cached color support', () => {
       // First call should cache a result
-      const first = detectColorSupport();
+      detectColorSupport();
 
       // Reset the cache
       resetColorSupportCache();

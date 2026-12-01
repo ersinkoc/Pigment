@@ -2,7 +2,7 @@ import type { PigmentKernel, Pigment, Style } from '../types.js';
 import type { Plugin, PigmentContext } from '../types.js';
 import { generateModifierCode, generateColorCode, generateAnsi256CodeForLevel, generateRgbCodeForLevel } from './ansi.js';
 import { MODIFIER_NAMES, COLOR_NAMES, BACKGROUND_COLOR_NAMES, EXTENDED_COLOR_METHODS } from '../constants.js';
-import { PLUGIN_API_PROVIDERS, getPluginApi, getRoot, installPlugin, missingPluginApi } from './plugin-api.js';
+import { getPluginApi, getRoot, installPlugin, isPluginApiName, missingPluginApi } from './plugin-api.js';
 
 const proxyCache = new WeakMap<object, Pigment>();
 
@@ -103,7 +103,7 @@ export function createProxyPigment(kernel: PigmentKernel, styles: Style[] = []):
         };
       }
 
-      if (Object.prototype.hasOwnProperty.call(PLUGIN_API_PROVIDERS, prop)) {
+      if (isPluginApiName(prop)) {
         // Methods added by optional plugins (gradient, theme, success, box, ...)
         return getPluginApi(kernel, prop) ?? missingPluginApi(prop);
       }

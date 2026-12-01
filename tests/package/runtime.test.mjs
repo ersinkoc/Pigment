@@ -1,8 +1,18 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
 
+// Run by scripts/check-package.mjs in a scratch project where the packed archive is installed.
 const require = createRequire(import.meta.url);
+
+test('the archive has no runtime dependencies: shared @oxog code is bundled', () => {
+  const manifest = JSON.parse(readFileSync(require.resolve('@oxog/pigment/package.json'), 'utf8'));
+  assert.deepEqual(Object.keys(manifest.dependencies ?? {}), []);
+  for (const name of ['@oxog/plugin', '@oxog/types']) {
+    assert.throws(() => require.resolve(name), { code: 'MODULE_NOT_FOUND' }, `${name} must not be installed`);
+  }
+});
 
 for (const [mode, load] of [['ESM', entry => import(entry)], ['CommonJS', async entry => require(entry)]]) {
   test(`${mode} loads the root and plugin entry and applies ANSI red`, async () => {

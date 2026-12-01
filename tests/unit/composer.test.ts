@@ -1,5 +1,4 @@
 import { describe, it, expect } from 'vitest';
-import { createPigment } from '../../src/core/factory';
 import {
   bold, dim, italic, underline, strikethrough, inverse, hidden, reset,
   black, red, green, yellow, blue, magenta, cyan, white,

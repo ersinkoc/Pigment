@@ -19,7 +19,9 @@ const TOKEN = /\uE000(\d+)\uE001/g;
 export function renderTemplate(root: Pigment, strings: TemplateStringsArray, values: unknown[]): string {
   const parts: string[] = values.map((value) => String(value));
   const token = (index: number): string => `\uE000${index}\uE001`;
-  const restore = (text: string): string => text.replace(TOKEN, (_match, index: string) => parts[Number(index)]);
+  // A token in the literal text itself (U+E000…U+E001 typed by the caller) can
+  // point past `parts`; String() keeps replace()'s coercion of that to "undefined".
+  const restore = (text: string): string => text.replace(TOKEN, (_match, index: string) => String(parts[Number(index)]));
 
   let source = '';
   for (let i = 0; i < strings.length; i++) {
@@ -38,7 +40,8 @@ export function renderTemplate(root: Pigment, strings: TemplateStringsArray, val
         if (!STYLE_NAMES.has(name)) {
           throw new StyleError(`Unknown style in template: ${name}`);
         }
-        styler = (styler as unknown as Record<string, Pigment>)[name];
+        // STYLE_NAMES holds only style names the instance defines
+        styler = (styler as unknown as Record<string, Pigment>)[name]!;
       }
       parts.push(styler(restore(text)));
       return token(parts.length - 1);

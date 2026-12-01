@@ -1,4 +1,4 @@
-import type { ThemePresetColors, BoxChars } from './types.js';
+import type { ThemePreset, ThemePresetColors, BoxChars } from './types.js';
 
 export const ANSI_MODIFIERS = {
   bold: { open: '\x1b[1m', close: '\x1b[22m' },
@@ -57,7 +57,7 @@ export const ANSI_BACKGROUND_BRIGHT_COLORS = {
 
 export const ANSI_RESET = '\x1b[0m';
 
-export const THEME_PRESETS: Record<string, ThemePresetColors> = {
+export const THEME_PRESETS: Record<ThemePreset, ThemePresetColors> = {
   monokai: {
     keyword: '#ff79c6',
     string: '#f1fa8c',

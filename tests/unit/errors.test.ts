@@ -228,6 +228,7 @@ describe('Error Classes', () => {
       const original = new StyleError('Original message');
 
       try {
+        // eslint-disable-next-line no-useless-catch -- the re-throw is what this test checks
         try {
           throw original;
         } catch (e) {

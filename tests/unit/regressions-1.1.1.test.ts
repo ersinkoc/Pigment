@@ -154,7 +154,7 @@ describe('optional plugins are usable (1.1.1)', () => {
     expect(p.gradient('#ff0000', '#0000ff')('ab')).toBe(`${ESC}38;2;255;0;0ma${ESC}39m${ESC}38;2;0;0;255mb${ESC}39m`);
     expect(p.gradient('rgb(255, 0, 0)', [0, 0, 255])('a')).toBe(`${ESC}38;2;255;0;0ma${ESC}39m`);
     expect(p.gradient('#000', '#fff')('')).toBe('');
-    expect(p.rainbow('ab')).toMatch(/^\x1b\[38;2;255;0;0ma\x1b\[39m\x1b\[38;2;/);
+    expect(p.rainbow('ab').startsWith(`${ESC}38;2;255;0;0ma${ESC}39m${ESC}38;2;`)).toBe(true);
     expect(p.theme.keyword('const')).toBe(`${ESC}38;2;255;121;198mconst${ESC}39m`);
     expect(p.success('ok')).toBe(`${ESC}38;2;80;250;123mok${ESC}39m`);
     expect(p.error('no')).toContain('no');

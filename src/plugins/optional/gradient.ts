@@ -26,7 +26,8 @@ function paintGradient(text: string, startRgb: Rgb, endRgb: Rgb, steps: number, 
   let result = '';
   for (let i = 0; i < text.length; i++) {
     const colorIndex = text.length === 1 ? 0 : Math.floor((i / (text.length - 1)) * (colors.length - 1));
-    result += paintRgb(text[i], colors[colorIndex], false, level);
+    // i < text.length and colorIndex < colors.length: both lookups are in bounds
+    result += paintRgb(text[i]!, colors[colorIndex]!, false, level);
   }
   return result;
 }
@@ -36,7 +37,7 @@ function paintRainbow(text: string, steps: number, level: number | undefined): s
   const colors = generateRainbowColors(text.length, Math.max(1, steps));
   let result = '';
   for (let i = 0; i < text.length; i++) {
-    result += paintRgb(text[i], colors[i % colors.length], false, level);
+    result += paintRgb(text[i]!, colors[i % colors.length]!, false, level);
   }
   return result;
 }
