@@ -1,6 +1,45 @@
 import type { Plugin, GradientPluginOptions, PigmentContext, PigmentKernel } from '../../types.js';
 import { hexToRgb } from '../../utils/hex-to-rgb.js';
+import { ColorError } from '../../errors.js';
 import { hslToRgb } from '../../utils/hsl-to-rgb.js';
+import { paintRgb } from '../../core/ansi.js';
+import { registerPluginApi } from '../../core/plugin-api.js';
+import type { ColorInput } from '../../types.js';
+
+type Rgb = { r: number; g: number; b: number };
+
+/** Parse '#hex', 'rgb(r, g, b)' or [r, g, b]. */
+function toRgb(color: ColorInput): Rgb | null {
+  if (typeof color !== 'string') {
+    const [r, g, b] = color;
+    return { r, g, b };
+  }
+  return color.startsWith('rgb(') ? parseRgb(color) : hexToRgb(color);
+}
+
+/** Color each character along a gradient from start to end. */
+function paintGradient(text: string, startRgb: Rgb, endRgb: Rgb, steps: number, level: number | undefined): string {
+  if (text.length === 0) {
+    return text;
+  }
+  const colors = interpolateColors(startRgb, endRgb, text.length, Math.max(2, steps));
+  let result = '';
+  for (let i = 0; i < text.length; i++) {
+    const colorIndex = text.length === 1 ? 0 : Math.floor((i / (text.length - 1)) * (colors.length - 1));
+    result += paintRgb(text[i], colors[colorIndex], false, level);
+  }
+  return result;
+}
+
+/** Cycle each character through the rainbow. */
+function paintRainbow(text: string, steps: number, level: number | undefined): string {
+  const colors = generateRainbowColors(text.length, Math.max(1, steps));
+  let result = '';
+  for (let i = 0; i < text.length; i++) {
+    result += paintRgb(text[i], colors[i % colors.length], false, level);
+  }
+  return result;
+}
 
 /**
  * Optional plugin that provides smooth color gradients between two colors.
@@ -34,6 +73,17 @@ export function gradientPlugin(options?: GradientPluginOptions): Plugin<PigmentC
           enabled: true
         }
       } as Partial<PigmentContext>);
+
+      // Instance methods: pigment.gradient(start, end)(text), pigment.rainbow(text)
+      registerPluginApi(kernel, 'gradient', (start: ColorInput, end: ColorInput) => {
+        const startRgb = toRgb(start);
+        const endRgb = toRgb(end);
+        if (!startRgb || !endRgb) {
+          throw new ColorError(`Invalid gradient color: ${String(startRgb ? end : start)}`);
+        }
+        return (text: string) => paintGradient(String(text), startRgb, endRgb, steps, k.getContext().level);
+      });
+      registerPluginApi(kernel, 'rainbow', (text: string) => paintRainbow(String(text), steps, k.getContext().level));
 
       k.on('style:gradient', (data) => {
         const { start, end, text, steps: gradientSteps = steps } = data as { start: string; end: string; text: string; steps?: number };

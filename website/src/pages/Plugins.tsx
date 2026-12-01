@@ -30,9 +30,9 @@ console.log(pigment.hsl(200, 100, 50)('HSL color'));
 console.log(pigment.ansi256(196)('256 palette color'));`;
 
 const optionalPluginsCode = `import { createPigment } from '@oxog/pigment';
-import { themePlugin, boxPlugin } from '@oxog/pigment/plugins';
+import { themePlugin, boxPlugin, gradientPlugin, semanticPlugin, templatePlugin } from '@oxog/pigment/plugins';
 
-// Optional plugins are installed on the instance's kernel...
+// Optional plugins add methods to the instance
 const p = createPigment({
   plugins: [
     themePlugin({ preset: 'dracula' }),
@@ -40,8 +40,17 @@ const p = createPigment({
   ],
 });
 
-// ...but they add no methods to \`p\`: there is no p.box() or p.theme.
-console.log(p.red('Styling works as usual'));`;
+console.log(p.theme.keyword('const'));
+console.log(p.box('Deployed'));
+
+// ...or add them later; use() returns the instance
+p.use(gradientPlugin()).use(semanticPlugin()).use(templatePlugin());
+
+console.log(p.gradient('#ff0000', '#0000ff')('Gradient text'));
+console.log(p.rainbow('Rainbow'));
+console.log(p.success('Done'), p.warning('Careful'), p.error('Failed'));
+const count = 3;
+console.log(p.template\`{bold.red Error:} {yellow \${count}} issues\`);`;
 
 const ecosystemPluginCode = `import { createKernel } from '@oxog/pigment';
 import type { Pigment } from '@oxog/pigment';
@@ -108,27 +117,27 @@ const corePlugins = [
 const optionalPlugins = [
   {
     name: 'gradientPlugin',
-    description: 'Registers style:gradient and style:rainbow kernel events',
+    description: 'Adds p.gradient(start, end)(text) and p.rainbow(text); colors as #hex, rgb(r, g, b) or [r, g, b]',
     presets: ['steps?: number'],
   },
   {
     name: 'themePlugin',
-    description: 'Registers style:theme events backed by a color preset or custom colors',
+    description: 'Adds p.theme.keyword / string / number / comment / error / success / warning / info(text) from a preset or custom hex colors',
     presets: ['monokai', 'dracula', 'nord', 'github', 'vscode', 'tokyo-night', 'catppuccin', 'one-dark', 'solarized'],
   },
   {
     name: 'semanticPlugin',
-    description: 'Registers style:success / error / warning / info / debug events with hex colors you can override',
+    description: 'Adds p.success / error / warning / info / debug(text) with hex colors you can override',
     presets: ['success', 'error', 'warning', 'info', 'debug'],
   },
   {
     name: 'boxPlugin',
-    description: 'Registers a style:box event that draws a border around text',
+    description: 'Adds p.box(text, { border, padding, bgColor }) that draws a border around text',
     presets: ['single', 'double', 'rounded', 'bold', 'classic'],
   },
   {
     name: 'templatePlugin',
-    description: 'Registers a style:template event for tagged-template input',
+    description: 'Adds p.template`...` with {style.chain text} blocks; blocks nest, values are not parsed',
     presets: [],
   },
 ];
@@ -181,16 +190,12 @@ export function Plugins() {
         <h2 className="text-2xl font-semibold mb-4">Optional Plugins</h2>
         <p className="text-muted-foreground mb-4">
           These plugins are exported from <code className="px-1 rounded bg-muted font-mono text-sm">@oxog/pigment/plugins</code>.
-          Each one registers event handlers on the instance's kernel.
+          Each one adds methods to the instance: pass it to{' '}
+          <code className="px-1 rounded bg-muted font-mono text-sm">{'createPigment({ plugins })'}</code> or add it later with{' '}
+          <code className="px-1 rounded bg-muted font-mono text-sm">p.use(plugin)</code>, which returns the instance. Their
+          output follows the instance's color level (downsampled, or plain text at level 0). Calling a method whose plugin is
+          not installed throws a <code className="px-1 rounded bg-muted font-mono text-sm">PluginError</code> naming the plugin.
         </p>
-        <div className="p-4 rounded-lg border border-border bg-card mb-6">
-          <p className="text-sm text-muted-foreground">
-            <strong className="text-foreground">Current limitation (1.1.0):</strong> a Pigment instance does not expose its kernel,
-            and kernel events do not return values, so the output of these handlers cannot be read through the public API.
-            Installing them does not add methods such as <code className="font-mono">box()</code> or{' '}
-            <code className="font-mono">gradient()</code> to the instance.
-          </p>
-        </div>
 
         <div className="space-y-4 mb-6">
           {optionalPlugins.map((plugin) => (

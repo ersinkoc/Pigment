@@ -1,6 +1,7 @@
 import { createKernel } from '@oxog/plugin';
-import type { PigmentOptions, Pigment, PigmentContext, PigmentEvents } from '../types.js';
+import type { PigmentOptions, PigmentContext, PigmentEvents, PigmentInstance } from '../types.js';
 import { createProxyPigment } from './proxy.js';
+import { installPlugin, registerRoot } from './plugin-api.js';
 import { BuilderPigment } from './builder.js';
 import { detectColorSupport } from '../utils/color-support.js';
 import { hexToRgb } from '../utils/hex-to-rgb.js';
@@ -31,7 +32,7 @@ import { environmentPlugin } from '../plugins/core/environment.js';
  *   forceColor: true,   // Force colors
  * });
  *
- * // With optional plugins
+ * // With optional plugins: they add methods to the instance
  * import { gradientPlugin, themePlugin } from '@oxog/pigment/plugins';
  *
  * const pigment = createPigment({
@@ -40,9 +41,11 @@ import { environmentPlugin } from '../plugins/core/environment.js';
  *     themePlugin({ preset: 'monokai' })
  *   ]
  * });
+ * pigment.gradient('#ff0000', '#0000ff')('Hello');
+ * pigment.theme.keyword('const');
  * ```
  */
-export function createPigment(options?: PigmentOptions): Pigment & { builder: BuilderPigment; level: number; supportsColor: import('../types.js').ColorSupport } {
+export function createPigment(options?: PigmentOptions): PigmentInstance {
   const colorSupport = detectColorSupport(options?.level);
   const noColor = options?.noColor ?? false;
   const forceColor = options?.forceColor ?? false;
@@ -77,20 +80,19 @@ export function createPigment(options?: PigmentOptions): Pigment & { builder: Bu
   // Register optional plugins
   if (options?.plugins) {
     for (const plugin of options.plugins) {
-      kernel.use(plugin);
+      installPlugin(kernel, plugin);
     }
   }
 
-  // Initialize kernel (plugins have synchronous install, so init is safe)
-  void kernel.init();
-
   // Wrap with Proxy for chainable API
   const pigment = createProxyPigment(kernel);
-  const builder = new BuilderPigment(kernel);
+  registerRoot(kernel, pigment);
 
-  Object.defineProperty(pigment, 'builder', { value: builder, enumerable: false });
+  // A new builder on every access: a builder collects styles as it is used, so
+  // a shared one would leak styles from one paint() into the next.
+  Object.defineProperty(pigment, 'builder', { get: () => new BuilderPigment(kernel), enumerable: false });
   Object.defineProperty(pigment, 'level', { value: level, enumerable: true });
   Object.defineProperty(pigment, 'supportsColor', { value: colorSupport, enumerable: true });
 
-  return pigment as Pigment & { builder: BuilderPigment; level: number; supportsColor: import('../types.js').ColorSupport };
+  return pigment as PigmentInstance;
 }

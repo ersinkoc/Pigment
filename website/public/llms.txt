@@ -1,6 +1,6 @@
 # Pigment LLM Guide
 
-@oxog/pigment 1.1.0 - Terminal styling with a micro-kernel plugin architecture and a Chalk-style chainable API.
+@oxog/pigment 1.1.1 - Terminal styling with a micro-kernel plugin architecture and a Chalk-style chainable API.
 Runtime dependencies: @oxog/plugin, @oxog/types. Node.js >= 18. ESM and CommonJS.
 
 ## Quick Start
@@ -21,13 +21,19 @@ import { createPigment } from '@oxog/pigment';
 const p = createPigment({ level: 3 });
 p.red('text');
 
-// Chalk-like default export: one style per call, NO chaining
+// Chalk-style default export: chainable, settable level
 import chalk from '@oxog/pigment';
-chalk.red('Error');
-chalk.hex('#FF0000')('Error');
-chalk.level; // 0-3
-// chalk.red.bold is undefined - use pigment.red.bold instead
+chalk.red.bold('Error');
+chalk.hex('#FF0000').underline('Error');
+chalk.level;     // 0-3 (detected)
+chalk.level = 0; // plain text from now on
+
+// Builder: a fresh builder on every access
+p.builder.bold().red().paint('Styled');
 ```
+
+Close to chalk v5, not a full drop-in: no `Chalk` class, `chalkStderr` or `modifierNames` exports,
+and no tagged templates on the instance itself (see templatePlugin).
 
 ## Colors
 
@@ -81,17 +87,21 @@ supportsColor();        // { level, hasBasic, has256, has16m } (cached)
 detectColorSupport(3);  // override: { level: 3, hasBasic: true, has256: true, has16m: true }
 resetColorSupportCache();
 
-createPigment({ level: 2 });       // reported level 2
-createPigment({ noColor: true });  // reported level 0
-createPigment({ forceColor: true }); // reported level 3 (or options.level)
+createPigment({ level: 2 });       // level 2: rgb/hex/hsl downsampled to ANSI 256
+createPigment({ noColor: true });  // level 0: plain text
+createPigment({ forceColor: true }); // level 3 (or options.level)
 ```
 
 Detection order (Node.js): FORCE_COLOR ('' / true -> 1, false -> 0, number -> 0-3),
 then non-empty NO_COLOR -> 0, then no TTY outside CI or TERM=dumb -> 0,
 COLORTERM=truecolor|24bit -> 3, TERM=*256color -> 2, otherwise 1.
 
-IMPORTANT (1.1.0): the level is informational. pigment.level, supportsColor() and visible() use it,
-but stylers always emit ANSI codes: no stripping at level 0, no downsampling of rgb/hex/hsl/ansi256.
+Output follows the level (like chalk):
+- 0: plain text, no ANSI codes (also standalone stylers like `red`, `compose(...)`, and `builder.paint()`)
+- 1: 16 colors; rgb/hex/hsl/ansi256 become the closest basic color
+- 2: 256 colors; rgb/hex/hsl become the closest ANSI 256 color
+- 3: 24-bit true color
+Standalone stylers use the detected level (cached; resetColorSupportCache() re-detects).
 
 ## Nested Styles
 
@@ -105,14 +115,23 @@ pigment.red(`Error: ${pigment.blue('details')} here`); // red is restored after 
 import { createPigment } from '@oxog/pigment';
 import { gradientPlugin, themePlugin, semanticPlugin, boxPlugin, templatePlugin } from '@oxog/pigment/plugins';
 
-const p = createPigment({ plugins: [themePlugin({ preset: 'monokai' })] });
+const p = createPigment({ plugins: [gradientPlugin(), themePlugin({ preset: 'monokai' })] });
+p.use(semanticPlugin()).use(boxPlugin()).use(templatePlugin()); // or add later
+
+p.gradient('#ff0000', '#0000ff')('Gradient');  // also 'rgb(255, 0, 0)' or [255, 0, 0]
+p.rainbow('Rainbow');
+p.theme.keyword('const');                      // keyword|string|number|comment|error|success|warning|info
+p.success('done'); p.error('failed'); p.warning('careful'); p.info('note'); p.debug('trace');
+p.box('Hello', { border: 'double', padding: 2, bgColor: '#202020' });
+p.template`{red Error:} {bold ${name}} has {yellow.underline ${count}} issues`; // blocks nest; values are not parsed
 ```
+
+Plugin output follows the instance level (downsampled or plain). Calling a method whose plugin is not
+installed throws a PluginError naming the plugin.
 
 Core plugins (always installed): baseColorsPlugin, modifiersPlugin, ansi256Plugin, trueColorPlugin,
 nestingPlugin, environmentPlugin. They publish color tables and environment info to the kernel context.
 
-Optional plugins register `style:*` kernel event handlers. In 1.1.0 an instance does not expose its
-kernel and kernel events return no value, so these plugins add NO methods (no p.gradient, p.theme, p.box, p.success).
 
 Options:
 - gradientPlugin({ steps?: number })

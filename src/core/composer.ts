@@ -1,5 +1,15 @@
 import type { Styler } from '../types.js';
-import { applyStyle } from './styler.js';
+import { applyStyle as wrap } from './styler.js';
+import { detectColorSupport } from '../utils/color-support.js';
+
+/**
+ * Standalone stylers follow the detected color support (FORCE_COLOR, NO_COLOR,
+ * TTY; cached, see resetColorSupportCache()): at level 0 they return the text
+ * unchanged.
+ */
+function applyStyle(text: string, open: string, close: string): string {
+  return detectColorSupport().level === 0 ? text : wrap(text, open, close);
+}
 
 export const bold: Styler = (text) => applyStyle(text, '\x1b[1m', '\x1b[22m');
 export const dim: Styler = (text) => applyStyle(text, '\x1b[2m', '\x1b[22m');

@@ -1,6 +1,7 @@
 # Pigment LLM Guide
 
-@oxog/pigment - Zero-dependency terminal styling with micro-kernel architecture and Chalk drop-in compatibility.
+@oxog/pigment 1.1.1 - Terminal styling with a micro-kernel plugin architecture and a Chalk-style chainable API.
+Runtime dependencies: @oxog/plugin, @oxog/types. Node.js >= 18. ESM and CommonJS.
 
 ## Quick Start
 
@@ -10,19 +11,29 @@ import { pigment } from '@oxog/pigment';
 pigment.bold.red('Error!');
 pigment.italic.blue.bgWhite('Info');
 
-// Alternative: Function composition (tree-shakeable)
+// Alternative: standalone stylers + compose
 import { bold, red, compose } from '@oxog/pigment';
 const error = compose(bold, red);
+error('Something went wrong');
 
-// Alternative: Builder pattern
+// Custom instance
 import { createPigment } from '@oxog/pigment';
-const p = createPigment().bold().red();
-p.paint('Styled text');
+const p = createPigment({ level: 3 });
+p.red('text');
 
-// Chalk-compatible (drop-in replacement)
+// Chalk-style default export: chainable, settable level
 import chalk from '@oxog/pigment';
 chalk.red.bold('Error');
+chalk.hex('#FF0000').underline('Error');
+chalk.level;     // 0-3 (detected)
+chalk.level = 0; // plain text from now on
+
+// Builder: a fresh builder on every access
+p.builder.bold().red().paint('Styled');
 ```
+
+Close to chalk v5, not a full drop-in: no `Chalk` class, `chalkStderr` or `modifierNames` exports,
+and no tagged templates on the instance itself (see templatePlugin).
 
 ## Colors
 
@@ -33,10 +44,10 @@ pigment.black|red|green|yellow|blue|magenta|cyan|white
 // Bright variants
 pigment.blackBright|redBright|greenBright|yellowBright|blueBright|magentaBright|cyanBright|whiteBright
 
-// Aliases
-pigment.gray|grey
+// Aliases (= blackBright / bgBlackBright)
+pigment.gray|grey|bgGray|bgGrey
 
-// Background colors
+// Background colors (plus *Bright variants)
 pigment.bgBlack|bgRed|bgGreen|bgYellow|bgBlue|bgMagenta|bgCyan|bgWhite
 ```
 
@@ -44,6 +55,7 @@ pigment.bgBlack|bgRed|bgGreen|bgYellow|bgBlue|bgMagenta|bgCyan|bgWhite
 
 ```typescript
 pigment.bold|dim|italic|underline|strikethrough|inverse|hidden|reset('text')
+pigment.red.visible('text'); // styled text if level > 0, otherwise ''
 ```
 
 ## Extended Colors
@@ -53,7 +65,7 @@ pigment.bold|dim|italic|underline|strikethrough|inverse|hidden|reset('text')
 pigment.ansi256(196)('Bright red');
 pigment.bgAnsi256(21)('Blue background');
 
-// True color (RGB)
+// True color (RGB 0-255)
 pigment.rgb(255, 136, 0)('Orange');
 pigment.bgRgb(0, 120, 255)('Blue background');
 
@@ -61,7 +73,7 @@ pigment.bgRgb(0, 120, 255)('Blue background');
 pigment.hex('#FF8800')('Orange');
 pigment.bgHex('#0078FF')('Blue background');
 
-// HSL
+// HSL (h 0-360, s/l 0-100)
 pigment.hsl(30, 100, 50)('Orange');
 pigment.bgHsl(210, 100, 50)('Blue background');
 ```
@@ -69,113 +81,73 @@ pigment.bgHsl(210, 100, 50)('Blue background');
 ## Environment
 
 ```typescript
-import { supportsColor, detectColorSupport } from '@oxog/pigment';
+import { supportsColor, detectColorSupport, resetColorSupportCache, createPigment } from '@oxog/pigment';
 
-// Check color support
-supportsColor; // { level: 3, hasBasic: true, has256: true, has16m: true }
+supportsColor();        // { level, hasBasic, has256, has16m } (cached)
+detectColorSupport(3);  // override: { level: 3, hasBasic: true, has256: true, has16m: true }
+resetColorSupportCache();
 
-// Override level
-const pigment = createPigment({ level: 3 });
+createPigment({ level: 2 });       // level 2: rgb/hex/hsl downsampled to ANSI 256
+createPigment({ noColor: true });  // level 0: plain text
+createPigment({ forceColor: true }); // level 3 (or options.level)
+```
 
-// Environment variables
-// NO_COLOR - disables all colors
-// FORCE_COLOR=3 - forces true color
+Detection order (Node.js): FORCE_COLOR ('' / true -> 1, false -> 0, number -> 0-3),
+then non-empty NO_COLOR -> 0, then no TTY outside CI or TERM=dumb -> 0,
+COLORTERM=truecolor|24bit -> 3, TERM=*256color -> 2, otherwise 1.
+
+Output follows the level (like chalk):
+- 0: plain text, no ANSI codes (also standalone stylers like `red`, `compose(...)`, and `builder.paint()`)
+- 1: 16 colors; rgb/hex/hsl/ansi256 become the closest basic color
+- 2: 256 colors; rgb/hex/hsl become the closest ANSI 256 color
+- 3: 24-bit true color
+Standalone stylers use the detected level (cached; resetColorSupportCache() re-detects).
+
+## Nested Styles
+
+```typescript
+pigment.red(`Error: ${pigment.blue('details')} here`); // red is restored after the blue part
 ```
 
 ## Plugins
 
 ```typescript
 import { createPigment } from '@oxog/pigment';
-import { gradientPlugin, themePlugin, semanticPlugin } from '@oxog/pigment/plugins';
+import { gradientPlugin, themePlugin, semanticPlugin, boxPlugin, templatePlugin } from '@oxog/pigment/plugins';
 
-const pigment = createPigment({
-  plugins: [gradientPlugin(), themePlugin({ preset: 'monokai' }), semanticPlugin()]
-});
+const p = createPigment({ plugins: [gradientPlugin(), themePlugin({ preset: 'monokai' })] });
+p.use(semanticPlugin()).use(boxPlugin()).use(templatePlugin()); // or add later
 
-// Gradient
-pigment.gradient('red', 'blue')('Text');
-
-// Theme
-pigment.theme.keyword('const');
-pigment.theme.string('"text"');
-pigment.theme.error('Error!');
-
-// Semantic
-pigment.success('✓ Done');
-pigment.error('✗ Failed');
-pigment.warning('⚠ Warning');
-pigment.info('ℹ Info');
+p.gradient('#ff0000', '#0000ff')('Gradient');  // also 'rgb(255, 0, 0)' or [255, 0, 0]
+p.rainbow('Rainbow');
+p.theme.keyword('const');                      // keyword|string|number|comment|error|success|warning|info
+p.success('done'); p.error('failed'); p.warning('careful'); p.info('note'); p.debug('trace');
+p.box('Hello', { border: 'double', padding: 2, bgColor: '#202020' });
+p.template`{red Error:} {bold ${name}} has {yellow.underline ${count}} issues`; // blocks nest; values are not parsed
 ```
 
-## Chalk Compatibility
+Plugin output follows the instance level (downsampled or plain). Calling a method whose plugin is not
+installed throws a PluginError naming the plugin.
 
-```typescript
-// All Chalk v5 features work
-chalk.red('text');
-chalk.bold('text');
-chalk.red.bold('text');
-chalk.rgb(255, 0, 0)('text');
-chalk.hex('#FF0000')('text');
-chalk.ansi256(196)('text');
-chalk.bgRed('text');
-chalk.visible('text');
-chalk.level; // 0-3
-chalk.supportsColor; // ColorSupport object
-new Chalk({ level: 2 });
-```
+Core plugins (always installed): baseColorsPlugin, modifiersPlugin, ansi256Plugin, trueColorPlugin,
+nestingPlugin, environmentPlugin. They publish color tables and environment info to the kernel context.
 
-## Nested Styles
 
-```typescript
-pigment.red(`Error: ${pigment.bold('critical')} issue`);
-```
-
-## Platform Support
-
-- Node.js: ANSI escape codes
-- Browser: CSS %c styling
-- Auto-detects platform
-- Same API everywhere
-
-## Key Features
-
-- Zero dependencies (not even @oxog packages)
-- Micro-kernel architecture with plugin system
-- Chalk v5 drop-in compatible
-- Universal (Node.js + Browser)
-- TypeScript strict mode
-- 100% test coverage target
-- < 3KB core gzipped, < 12KB full gzipped
-
-## Plugin Options
-
-```typescript
-// Gradient
-gradientPlugin({ steps: 10 })
-
-// Theme (presets: monokai, dracula, nord, github, vscode, tokyo-night, catppuccin, one-dark, solarized)
-themePlugin({ preset: 'monokai', custom: { error: '#FF0000' } })
-
-// Semantic (customizable colors)
-semanticPlugin({ success: '#00FF00', error: '#FF0000' })
-
-// Box (border: single, double, rounded, bold, classic)
-boxPlugin({ border: 'double', padding: 2 })
-```
+Options:
+- gradientPlugin({ steps?: number })
+- themePlugin({ preset?: 'monokai' | 'dracula' | 'nord' | 'github' | 'vscode' | 'tokyo-night' | 'catppuccin' | 'one-dark' | 'solarized', custom?: Record<string, string> })
+- semanticPlugin({ success?, error?, warning?, info?, debug? }) // hex colors
+- boxPlugin({ border?: 'single' | 'double' | 'rounded' | 'bold' | 'classic', padding?: number })
+- templatePlugin()
 
 ## Ecosystem Integration
 
 ```typescript
+import { createKernel } from '@oxog/pigment';
 import { pigmentPlugin } from '@oxog/pigment/plugins';
 
-// For @oxog/log, @oxog/cli
-log.use(pigmentPlugin({ theme: 'monokai', level: 3 }));
+const kernel = createKernel();
+kernel.use(pigmentPlugin({ theme: 'monokai', level: 3 }));
+await kernel.init();
+// kernel.pigment is now a pigment instance
 ```
-
-## Important Notes
-
-- NO_COLOR environment variable disables all colors
-- FORCE_COLOR=0-3 forces color level
-- TTY detection for non-color terminals
-- All color codes validated (0-255 for ANSI 256, 0-255 for RGB)
-- All imports are tree-shakeable

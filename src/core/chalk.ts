@@ -1,219 +1,80 @@
-import type { ColorSupport } from '../types.js';
+import type { ColorSupport, Pigment } from '../types.js';
 import { createPigment } from './factory.js';
 import { detectColorSupport } from '../utils/color-support.js';
+import { MODIFIER_NAMES, COLOR_NAMES, BACKGROUND_COLOR_NAMES } from '../constants.js';
 
+type ColorLevel = 0 | 1 | 2 | 3;
+
+/** Style names available as chainable properties, like chalk's. */
+type ChalkStyleName = (typeof MODIFIER_NAMES)[number] | (typeof COLOR_NAMES)[number] | (typeof BACKGROUND_COLOR_NAMES)[number];
+
+/**
+ * Chalk-compatible styler. Every style is a chainable, callable property
+ * (`chalk.red.bold('x')`), and setting `level` changes the output like chalk.
+ */
+// The interface adds the style getters defined on the prototype below.
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging, @typescript-eslint/no-empty-object-type
+export interface Chalk extends Record<ChalkStyleName, Pigment> {}
+
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export class Chalk {
-  level: 0 | 1 | 2 | 3;
   supportsColor: ColorSupport;
+  private currentLevel: ColorLevel;
   private pigment: ReturnType<typeof createPigment>;
 
-  constructor(options?: { level?: 0 | 1 | 2 | 3 }) {
+  constructor(options?: { level?: ColorLevel }) {
     const colorSupport = detectColorSupport(options?.level);
-    this.level = options?.level ?? colorSupport.level;
+    this.currentLevel = options?.level ?? colorSupport.level;
     this.supportsColor = colorSupport;
-    this.pigment = createPigment({ level: this.level });
+    this.pigment = createPigment({ level: this.currentLevel });
   }
 
-  red(text: string): string {
-    return this.pigment.red(text);
+  /** Color level (0-3). Setting it changes the output of every style. */
+  get level(): ColorLevel {
+    return this.currentLevel;
   }
 
-  green(text: string): string {
-    return this.pigment.green(text);
+  set level(level: ColorLevel) {
+    this.currentLevel = level;
+    this.pigment = createPigment({ level });
   }
 
-  yellow(text: string): string {
-    return this.pigment.yellow(text);
-  }
-
-  blue(text: string): string {
-    return this.pigment.blue(text);
-  }
-
-  magenta(text: string): string {
-    return this.pigment.magenta(text);
-  }
-
-  cyan(text: string): string {
-    return this.pigment.cyan(text);
-  }
-
-  white(text: string): string {
-    return this.pigment.white(text);
-  }
-
-  black(text: string): string {
-    return this.pigment.black(text);
-  }
-
-  redBright(text: string): string {
-    return this.pigment.redBright(text);
-  }
-
-  greenBright(text: string): string {
-    return this.pigment.greenBright(text);
-  }
-
-  yellowBright(text: string): string {
-    return this.pigment.yellowBright(text);
-  }
-
-  blueBright(text: string): string {
-    return this.pigment.blueBright(text);
-  }
-
-  magentaBright(text: string): string {
-    return this.pigment.magentaBright(text);
-  }
-
-  cyanBright(text: string): string {
-    return this.pigment.cyanBright(text);
-  }
-
-  whiteBright(text: string): string {
-    return this.pigment.whiteBright(text);
-  }
-
-  gray(text: string): string {
-    return this.pigment.gray(text);
-  }
-
-  grey(text: string): string {
-    return this.pigment.grey(text);
-  }
-
-  bgRed(text: string): string {
-    return this.pigment.bgRed(text);
-  }
-
-  bgGreen(text: string): string {
-    return this.pigment.bgGreen(text);
-  }
-
-  bgYellow(text: string): string {
-    return this.pigment.bgYellow(text);
-  }
-
-  bgBlue(text: string): string {
-    return this.pigment.bgBlue(text);
-  }
-
-  bgMagenta(text: string): string {
-    return this.pigment.bgMagenta(text);
-  }
-
-  bgCyan(text: string): string {
-    return this.pigment.bgCyan(text);
-  }
-
-  bgWhite(text: string): string {
-    return this.pigment.bgWhite(text);
-  }
-
-  bgBlack(text: string): string {
-    return this.pigment.bgBlack(text);
-  }
-
-  bgRedBright(text: string): string {
-    return this.pigment.bgRedBright(text);
-  }
-
-  bgGreenBright(text: string): string {
-    return this.pigment.bgGreenBright(text);
-  }
-
-  bgYellowBright(text: string): string {
-    return this.pigment.bgYellowBright(text);
-  }
-
-  bgBlueBright(text: string): string {
-    return this.pigment.bgBlueBright(text);
-  }
-
-  bgMagentaBright(text: string): string {
-    return this.pigment.bgMagentaBright(text);
-  }
-
-  bgCyanBright(text: string): string {
-    return this.pigment.bgCyanBright(text);
-  }
-
-  bgWhiteBright(text: string): string {
-    return this.pigment.bgWhiteBright(text);
-  }
-
-  bgGray(text: string): string {
-    return this.pigment.bgGray(text);
-  }
-
-  bgGrey(text: string): string {
-    return this.pigment.bgGrey(text);
-  }
-
-  bold(text: string): string {
-    return this.pigment.bold(text);
-  }
-
-  dim(text: string): string {
-    return this.pigment.dim(text);
-  }
-
-  italic(text: string): string {
-    return this.pigment.italic(text);
-  }
-
-  underline(text: string): string {
-    return this.pigment.underline(text);
-  }
-
-  strikethrough(text: string): string {
-    return this.pigment.strikethrough(text);
-  }
-
-  inverse(text: string): string {
-    return this.pigment.inverse(text);
-  }
-
-  hidden(text: string): string {
-    return this.pigment.hidden(text);
-  }
-
-  reset(text: string): string {
-    return this.pigment.reset(text);
-  }
-
-  /** Like chalk: returns the text only when colors are supported, otherwise ''. */
+  /** Like chalk: returns the text only when colors are enabled, otherwise ''. */
   visible(text: string): string {
-    return this.supportsColor.level > 0 ? text : '';
+    return this.currentLevel > 0 ? text : '';
   }
 
-  rgb(r: number, g: number, b: number): (text: string) => string {
-    const coloredPigment = this.pigment.rgb(r, g, b);
-    return (text: string) => coloredPigment(text);
+  rgb(r: number, g: number, b: number): Pigment {
+    return this.pigment.rgb(r, g, b);
   }
 
-  bgRgb(r: number, g: number, b: number): (text: string) => string {
-    const coloredPigment = this.pigment.bgRgb(r, g, b);
-    return (text: string) => coloredPigment(text);
+  bgRgb(r: number, g: number, b: number): Pigment {
+    return this.pigment.bgRgb(r, g, b);
   }
 
-  hex(color: string): (text: string) => string {
-    const coloredPigment = this.pigment.hex(color);
-    return (text: string) => coloredPigment(text);
+  hex(color: string): Pigment {
+    return this.pigment.hex(color);
   }
 
-  bgHex(color: string): (text: string) => string {
-    const coloredPigment = this.pigment.bgHex(color);
-    return (text: string) => coloredPigment(text);
+  bgHex(color: string): Pigment {
+    return this.pigment.bgHex(color);
   }
 
-  ansi256(code: number): (text: string) => string {
-    const coloredPigment = this.pigment.ansi256(code);
-    return (text: string) => coloredPigment(text);
+  ansi256(code: number): Pigment {
+    return this.pigment.ansi256(code);
   }
 
-  bgAnsi256(code: number): (text: string) => string {
-    const coloredPigment = this.pigment.bgAnsi256(code);
-    return (text: string) => coloredPigment(text);
+  bgAnsi256(code: number): Pigment {
+    return this.pigment.bgAnsi256(code);
   }
+}
+
+for (const name of [...MODIFIER_NAMES, ...COLOR_NAMES, ...BACKGROUND_COLOR_NAMES]) {
+  Object.defineProperty(Chalk.prototype, name, {
+    configurable: true,
+    enumerable: false,
+    get(this: Chalk) {
+      return (this as unknown as { pigment: Pigment }).pigment[name];
+    }
+  });
 }

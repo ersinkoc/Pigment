@@ -1,4 +1,6 @@
 import type { Plugin, SemanticPluginOptions, PigmentContext, PigmentKernel } from '../../types.js';
+import { paintRgb } from '../../core/ansi.js';
+import { registerPluginApi } from '../../core/plugin-api.js';
 
 /**
  * Optional plugin that provides semantic colors (success, error, warning, info, debug).
@@ -48,6 +50,12 @@ export function semanticPlugin(options?: SemanticPluginOptions): Plugin<PigmentC
       const hexToRgb = ctx.utils?.hexToRgb;
       if (!hexToRgb) {
         throw new Error('hexToRgb utility not available');
+      }
+
+      // Instance methods: pigment.success(text), pigment.error(text), ...
+      for (const [name, color] of Object.entries(defaultColors)) {
+        const rgb = hexToRgb(color);
+        registerPluginApi(kernel, name, (text: string) => paintRgb(String(text), rgb, false, k.getContext().level));
       }
 
       // hexToRgb throws ColorError for invalid hex, so no null check needed

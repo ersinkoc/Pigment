@@ -1,5 +1,7 @@
-import { createPigment, type Pigment } from '@oxog/pigment';
-import { baseColorsPlugin } from '@oxog/pigment/plugins';
+import { createPigment, type Pigment, type PigmentInstance } from '@oxog/pigment';
+import { baseColorsPlugin, semanticPlugin } from '@oxog/pigment/plugins';
 
 export const pigment: Pigment = createPigment({ level: 1 });
 export const plugin = baseColorsPlugin();
+export const instance: PigmentInstance = createPigment({ plugins: [semanticPlugin()] });
+export const ok: string = instance.success('ok') + instance.bold.red('x');

@@ -23,7 +23,11 @@ const chalkMigrationCode = `// Before (Chalk)
 import chalk from 'chalk';
 console.log(chalk.red.bold('Error!'));
 
-// After (Pigment): the pigment instance chains like Chalk
+// After (Pigment): the default export chains like Chalk
+import chalk from '@oxog/pigment';
+console.log(chalk.red.bold('Error!'));
+
+// ...and so does the pigment instance
 import { pigment } from '@oxog/pigment';
 console.log(pigment.red.bold('Error!'));`;
 
@@ -79,27 +83,27 @@ export function Introduction() {
       <section className="mb-12">
         <h2 className="text-2xl font-semibold mb-4">Chalk Migration</h2>
         <p className="text-muted-foreground mb-4">
-          The <code className="px-1 rounded bg-muted font-mono text-sm">pigment</code> instance uses the same style names as Chalk
-          and chains the same way:
+          The default export and the <code className="px-1 rounded bg-muted font-mono text-sm">pigment</code> instance use the
+          same style names as Chalk and chain the same way:
         </p>
         <CodeBlock code={chalkMigrationCode} language="typescript" filename="migration.ts" />
         <p className="text-muted-foreground mt-4">
-          Pigment is not a drop-in replacement. Two differences to check before switching:
+          Pigment is close to Chalk v5 but not a full drop-in replacement:
         </p>
         <ul className="space-y-2 text-muted-foreground mt-2">
           <li className="flex items-start gap-2">
             <span className="text-primary">•</span>
             <span>
-              The default export is a Chalk-like object with single-style methods
-              (<code className="font-mono text-sm">chalk.red('x')</code>, <code className="font-mono text-sm">chalk.hex('#f00')('x')</code>,{' '}
-              <code className="font-mono text-sm">chalk.level</code>). It does not chain: <code className="font-mono text-sm">chalk.red.bold</code> is undefined.
+              There are no <code className="font-mono text-sm">Chalk</code>, <code className="font-mono text-sm">chalkStderr</code> or{' '}
+              <code className="font-mono text-sm">modifierNames</code> exports, and no tagged templates (use{' '}
+              <Link to="/plugins" className="text-primary hover:underline">templatePlugin</Link>).
             </span>
           </li>
           <li className="flex items-start gap-2">
             <span className="text-primary">•</span>
             <span>
-              Pigment detects the color level (<code className="font-mono text-sm">pigment.level</code>) but its stylers always emit ANSI codes.
-              Unlike Chalk, output is not stripped at level 0 and true colors are not downsampled. See{' '}
+              Like Chalk, output follows the color level: plain text at level 0, and true colors are downsampled at levels 1-2;{' '}
+              <code className="font-mono text-sm">chalk.level</code> can be set. Detection details differ slightly; see{' '}
               <Link to="/api" className="text-primary hover:underline">Color Levels</Link>.
             </span>
           </li>

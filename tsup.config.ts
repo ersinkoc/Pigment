@@ -11,6 +11,6 @@ export default defineConfig({
   target: 'es2022',
   noExternal: ['@oxog/plugin'],
   banner: {
-    js: '/**\n * @oxog/pigment - Zero-dependency terminal styling\n * MIT License - https://pigment.oxog.dev\n */'
+    js: '/**\n * @oxog/pigment - Terminal styling\n * MIT License - https://pigment.oxog.dev\n */'
   }
 });

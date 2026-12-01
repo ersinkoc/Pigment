@@ -1,5 +1,5 @@
 import type { PigmentKernel, Style } from '../types.js';
-import { generateModifierCode, generateColorCode, generateAnsi256Code, generateRgbCode } from './ansi.js';
+import { generateModifierCode, generateColorCode, generateAnsi256CodeForLevel, generateRgbCodeForLevel } from './ansi.js';
 import { hexToRgb } from '../utils/hex-to-rgb.js';
 import { hslToRgb } from '../utils/hsl-to-rgb.js';
 
@@ -14,8 +14,16 @@ import { hslToRgb } from '../utils/hsl-to-rgb.js';
  */
 export class BuilderPigment {
   private styles: Style[] = [];
+  private readonly kernel: PigmentKernel | undefined;
 
-  constructor(_kernel: PigmentKernel) {}
+  constructor(kernel?: PigmentKernel) {
+    this.kernel = kernel;
+  }
+
+  /** The instance's color level (true color when there is no kernel). */
+  private get level(): number | undefined {
+    return this.kernel?.getContext().level;
+  }
 
   bold(): this {
     this.styles.push(generateModifierCode('bold'));
@@ -238,22 +246,22 @@ export class BuilderPigment {
   }
 
   ansi256(code: number): this {
-    this.styles.push(generateAnsi256Code(code, false));
+    this.styles.push(generateAnsi256CodeForLevel(code, false, this.level));
     return this;
   }
 
   bgAnsi256(code: number): this {
-    this.styles.push(generateAnsi256Code(code, true));
+    this.styles.push(generateAnsi256CodeForLevel(code, true, this.level));
     return this;
   }
 
   rgb(r: number, g: number, b: number): this {
-    this.styles.push(generateRgbCode(r, g, b, false));
+    this.styles.push(generateRgbCodeForLevel(r, g, b, false, this.level));
     return this;
   }
 
   bgRgb(r: number, g: number, b: number): this {
-    this.styles.push(generateRgbCode(r, g, b, true));
+    this.styles.push(generateRgbCodeForLevel(r, g, b, true, this.level));
     return this;
   }
 
@@ -261,7 +269,7 @@ export class BuilderPigment {
     const rgb = hexToRgb(color);
     if (rgb) {
       const { r, g, b } = rgb;
-      this.styles.push(generateRgbCode(r, g, b, false));
+      this.styles.push(generateRgbCodeForLevel(r, g, b, false, this.level));
     }
     return this;
   }
@@ -270,25 +278,26 @@ export class BuilderPigment {
     const rgb = hexToRgb(color);
     if (rgb) {
       const { r, g, b } = rgb;
-      this.styles.push(generateRgbCode(r, g, b, true));
+      this.styles.push(generateRgbCodeForLevel(r, g, b, true, this.level));
     }
     return this;
   }
 
   hsl(h: number, s: number, l: number): this {
     const { r, g, b } = hslToRgb(h, s, l);
-    this.styles.push(generateRgbCode(r, g, b, false));
+    this.styles.push(generateRgbCodeForLevel(r, g, b, false, this.level));
     return this;
   }
 
   bgHsl(h: number, s: number, l: number): this {
     const { r, g, b } = hslToRgb(h, s, l);
-    this.styles.push(generateRgbCode(r, g, b, true));
+    this.styles.push(generateRgbCodeForLevel(r, g, b, true, this.level));
     return this;
   }
 
   paint(text: string): string {
-    if (this.styles.length === 0 || text === '') {
+    // Level 0 (noColor, NO_COLOR, no TTY): plain text.
+    if (this.styles.length === 0 || text === '' || this.level === 0) {
       return text;
     }
 

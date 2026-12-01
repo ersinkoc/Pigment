@@ -1,6 +1,6 @@
 # @oxog/pigment
 
-Zero-dependency terminal styling with micro-kernel architecture and Chalk drop-in compatibility.
+Terminal styling with a micro-kernel plugin architecture and a Chalk-style chainable API.
 
 [![npm](https://img.shields.io/npm/v/@oxog/pigment)](https://www.npmjs.com/package/@oxog/pigment)
 [![Build](https://img.shields.io/github/actions/workflow/publish.yml/ersinkoc/pigment)](https://github.com/ersinkoc/pigment)
@@ -10,15 +10,14 @@ Zero-dependency terminal styling with micro-kernel architecture and Chalk drop-i
 
 ## Features
 
-- **Zero Dependencies** - No external packages, implements everything from scratch
+- **@oxog only** - Depends only on `@oxog/plugin` and `@oxog/types`
 - **Universal Runtime** - Works in Node.js and browsers with same API
-- **Micro-Kernel Architecture** - Powerful plugin system for extensibility
-- **Chalk Compatible** - Drop-in replacement for Chalk v5
+- **Micro-Kernel Architecture** - Plugin system for extensibility
+- **Chalk-style API** - Chainable default export (`chalk.red.bold('x')`) with a settable `level`; close to Chalk v5, not a full drop-in
 - **Multiple API Styles** - Proxy chaining, function composition, builder pattern
-- **Full Color Support** - 16 base colors, 256 colors, true color (RGB/HEX/HSL)
-- **Environment Aware** - Respects NO_COLOR, FORCE_COLOR, TTY detection
+- **Full Color Support** - 16 base colors, 256 colors, true color (RGB/HEX/HSL), downsampled to what the terminal supports
+- **Environment Aware** - Respects NO_COLOR, FORCE_COLOR, TTY detection; plain text at color level 0
 - **TypeScript** - Strict mode with full type safety
-- **Tree Shakeable** - Optimize bundle size with individual imports
 
 ## Installation
 
@@ -42,7 +41,7 @@ pigment.underline.yellow('Warning');
 pigment.red(`Error: ${pigment.bold('critical')} issue`);
 ```
 
-### Function Composition API (Tree-Shakeable)
+### Function Composition API
 
 ```typescript
 import { bold, red, compose } from '@oxog/pigment';
@@ -61,7 +60,8 @@ console.log(highlight('IMPORTANT'));
 ```typescript
 import { createPigment } from '@oxog/pigment';
 
-const styled = createPigment()
+// `builder` returns a new builder on every access
+const styled = createPigment().builder
   .bold()
   .red()
   .bgWhite()
@@ -70,17 +70,18 @@ const styled = createPigment()
 console.log(styled);
 ```
 
-### Chalk Drop-in Compatibility
+### Chalk-Style Default Export
 
 ```typescript
-// Before (Chalk)
-import chalk from 'chalk';
-console.log(chalk.red.bold('Error'));
-
-// After (Pigment) - just change import
 import chalk from '@oxog/pigment';
+
 console.log(chalk.red.bold('Error'));
+console.log(chalk.hex('#FF8800').underline('Orange'));
+chalk.level = 0; // plain text from now on, like chalk
 ```
+
+Close to Chalk v5 for everyday use, but not a full drop-in: there are no `Chalk`,
+`chalkStderr` or `modifierNames` exports and no tagged templates.
 
 ## Colors
 
@@ -167,14 +168,15 @@ pigment.bgHsl(210, 100, 50)('Blue background');
 ## Environment Detection
 
 ```typescript
-import { pigment, supportsColor, resetColorSupportCache } from '@oxog/pigment';
+import { createPigment, supportsColor, resetColorSupportCache } from '@oxog/pigment';
 
 // Check color support
-console.log(supportsColor);
+console.log(supportsColor());
 // { level: 3, hasBasic: true, has256: true, has16m: true }
 
 // Override level
-const pigment = createPigment({ level: 3 });
+const p = createPigment({ level: 2 });
+p.hex('#FF8800')('Orange'); // downsampled to ANSI 256: \x1b[38;5;214m
 
 // Reset cached detection (useful for testing)
 resetColorSupportCache();
@@ -182,9 +184,24 @@ resetColorSupportCache();
 
 ### Environment Variables
 
-- `NO_COLOR` - Disables all colors
-- `FORCE_COLOR` - Forces color level (0, 1, 2, 3)
-- `TERM` - Terminal type detection
+- `FORCE_COLOR` - Forces the color level (`''`/`true` = 1, `false` = 0, or `0`-`3`); wins over `NO_COLOR`
+- `NO_COLOR` - Disables colors (non-empty value)
+- `TERM` / `COLORTERM` - `dumb` disables colors; `*256color` = level 2; `truecolor`/`24bit` = level 3
+
+Without a TTY (piped output) colors are off unless `CI` is set.
+
+### Color Levels
+
+Output follows the level of the instance, like chalk:
+
+| Level | Output |
+|-------|--------|
+| 0 | Plain text, no ANSI codes |
+| 1 | 16 colors; rgb/hex/hsl/ansi256 become the closest basic color |
+| 2 | 256 colors; rgb/hex/hsl become the closest ANSI 256 color |
+| 3 | 24-bit true color |
+
+Standalone stylers (`red`, `compose(...)`) use the detected level.
 
 ## Plugin System
 
@@ -212,6 +229,11 @@ environmentPlugin
 
 ### Optional Plugins (Opt-in)
 
+Optional plugins add methods to an instance. Pass them to `createPigment({ plugins })` or
+add them later with `pigment.use(plugin)` (returns the instance). Their output follows the
+instance's color level. Calling a method whose plugin is not installed throws a
+`PluginError` naming the plugin.
+
 #### Gradient Plugin
 
 ```typescript
@@ -220,12 +242,11 @@ import { gradientPlugin } from '@oxog/pigment/plugins';
 
 const pigment = createPigment({ plugins: [gradientPlugin({ steps: 10 })] });
 
-// Linear gradient
-pigment.gradient('red', 'blue')('Gradient text');
+// Linear gradient: '#hex', 'rgb(r, g, b)' or [r, g, b]
 pigment.gradient('#FF0000', '#0000FF')('Hex gradient');
-pigment.gradient([255, 0, 0], [0, 0, 255])('RGB gradient');
+pigment.gradient([255, 0, 0], 'rgb(0, 0, 255)')('RGB gradient');
 
-// Rainbow gradient
+// Rainbow
 pigment.rainbow('Rainbow text');
 ```
 
@@ -236,13 +257,14 @@ import { themePlugin } from '@oxog/pigment/plugins';
 
 const pigment = createPigment({ plugins: [themePlugin({ preset: 'monokai' })] });
 
-// Theme colors
-pigment.theme.keyword('const');      // Orange
-pigment.theme.string('"hello"');     // Yellow
-pigment.theme.number('42');          // Purple
-pigment.theme.comment('// note');    // Gray
-pigment.theme.error('Error!');       // Red
-pigment.theme.success('Done!');      // Green
+pigment.theme.keyword('const');
+pigment.theme.string('"hello"');
+pigment.theme.number('42');
+pigment.theme.comment('// note');
+pigment.theme.error('Error!');
+pigment.theme.success('Done!');
+pigment.theme.warning('Careful');
+pigment.theme.info('Note');
 ```
 
 **Available Presets**: monokai, dracula, nord, github, vscode, tokyo-night, catppuccin, one-dark, solarized
@@ -254,20 +276,14 @@ import { semanticPlugin } from '@oxog/pigment/plugins';
 
 const pigment = createPigment({ plugins: [semanticPlugin()] });
 
-pigment.success('✓ Task completed');    // Green
-pigment.error('✗ Task failed');         // Red
-pigment.warning('⚠ Check this');        // Yellow
-pigment.info('ℹ Note');                 // Blue
-pigment.debug('[DEBUG] value');         // Gray
+pigment.success('✓ Task completed');
+pigment.error('✗ Task failed');
+pigment.warning('⚠ Check this');
+pigment.info('ℹ Note');
+pigment.debug('[DEBUG] value');
 
-// Custom colors
-semanticPlugin({
-  success: '#00FF00',
-  error: '#FF0000',
-  warning: '#FFAA00',
-  info: '#00AAFF',
-  debug: '#888888'
-})
+// Custom colors (hex)
+semanticPlugin({ success: '#00FF00', error: '#FF0000', warning: '#FFAA00', info: '#00AAFF', debug: '#888888' });
 ```
 
 #### Box Plugin
@@ -277,19 +293,15 @@ import { boxPlugin } from '@oxog/pigment/plugins';
 
 const pigment = createPigment({ plugins: [boxPlugin()] });
 
-// Simple box
 pigment.box('Hello World');
 // ┌─────────────┐
 // │ Hello World │
 // └─────────────┘
 
-// Styled box
-pigment.box('Error!', { border: 'double', padding: 2 });
-// ╔═════════════╗
-// ║               ║
-// ║    Error!     ║
-// ║               ║
-// ╚═════════════╝
+pigment.box('Error!', { border: 'double', padding: 0, bgColor: '#300000' });
+// ╔══════╗
+// ║Error!║
+// ╚══════╝
 ```
 
 **Border Styles**: single, double, rounded, bold, classic
@@ -301,20 +313,23 @@ import { templatePlugin } from '@oxog/pigment/plugins';
 
 const pigment = createPigment({ plugins: [templatePlugin()] });
 
-// Tagged template
-console.log(pigment`{red Error:} {bold ${name}} has {yellow ${count}} issues`);
-
-// Nested styles
-console.log(pigment`{bold.red CRITICAL:} {dim system failure}`);
+// {style text} blocks, style chains with dots; blocks nest
+console.log(pigment.template`{red Error:} {bold ${name}} has {yellow ${count}} issues`);
+console.log(pigment.template`{bold.red CRITICAL:} {dim system {underline failure}}`);
 ```
+
+Interpolated values are inserted as-is and never parsed as blocks.
 
 ### Ecosystem Plugin
 
 ```typescript
 import { pigmentPlugin } from '@oxog/pigment/plugins';
 
-// For @oxog/log, @oxog/cli
-log.use(pigmentPlugin({ theme: 'monokai', level: 3 }));
+// On any @oxog/plugin kernel: adds kernel.pigment (a pigment instance)
+import { createKernel } from '@oxog/pigment';
+
+const kernel = createKernel();
+kernel.use(pigmentPlugin({ theme: 'monokai', level: 3 }));
 ```
 
 ## API Reference
@@ -325,11 +340,15 @@ log.use(pigmentPlugin({ theme: 'monokai', level: 3 }));
 import { createPigment } from '@oxog/pigment';
 
 const pigment = createPigment({
-  level: 3,              // Force color level
-  forceColor: false,     // Force color output
-  noColor: false,        // Disable all colors
-  plugins: []            // Custom plugins
+  level: 3,              // Color level 0-3 (default: detected)
+  forceColor: false,     // Use options.level, or 3, even without color support
+  noColor: false,        // Level 0: plain text
+  plugins: []            // Plugins to install
 });
+
+pigment.level;           // 0-3
+pigment.builder;         // new BuilderPigment on every access
+pigment.use(plugin);     // install a plugin, returns the instance
 ```
 
 ### Type Definitions
@@ -369,7 +388,7 @@ interface Pigment {
 | Platform | Output | Auto-Detection |
 |----------|---------|---------------|
 | Node.js | ANSI escape codes | ✅ TTY, TERM, CI |
-| Browser | CSS %c styling | ✅ Browser API |
+| Browser | ANSI escape codes (level 1 by default) | Fixed level 1 |
 
 ## Technical Specifications
 
@@ -379,17 +398,17 @@ interface Pigment {
 | Module Format | ESM + CJS |
 | Node.js | >= 18 |
 | TypeScript | >= 5.0 |
-| Bundle (core) | < 3KB gzipped |
-| Bundle (all plugins) | < 12KB gzipped |
-| Test Coverage | 100% target |
+| `dist/index.js` | ~70 KB, ~15 KB gzipped (bundles `@oxog/plugin`) |
+| `dist/plugins/index.js` | ~62 KB, ~14 KB gzipped |
+| Test Coverage | 100% (enforced) |
 
 ## Dependencies
 
 ```json
 {
   "dependencies": {
-    "@oxog/types": "^1.0.1",
-    "@oxog/plugin": "^1.0.0"
+    "@oxog/plugin": "^1.1.0",
+    "@oxog/types": "^1.1.2"
   }
 }
 ```

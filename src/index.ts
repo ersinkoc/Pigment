@@ -71,7 +71,12 @@ import type {
   ThemePresetColors,
   BoxChars,
   KernelOptions,
-  EventHandler
+  EventHandler,
+  PigmentInstance,
+  PigmentPluginApi,
+  ColorInput,
+  ThemeColorType,
+  BoxOptions
 } from './types.js';
 
 // Re-export from @oxog packages
@@ -230,7 +235,12 @@ export type {
   ThemePresetColors,
   BoxChars,
   KernelOptions,
-  EventHandler
+  EventHandler,
+  PigmentInstance,
+  PigmentPluginApi,
+  ColorInput,
+  ThemeColorType,
+  BoxOptions
 };
 
 export default chalk;

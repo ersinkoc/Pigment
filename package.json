@@ -1,6 +1,6 @@
 {
   "name": "@oxog/pigment",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Terminal styling with micro-kernel plugin architecture, Chalk compatibility, and full @oxog ecosystem integration",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -59,7 +59,6 @@
     "ansi",
     "styling",
     "cli",
-    "zero-dependency",
     "typescript",
     "plugin",
     "micro-kernel",

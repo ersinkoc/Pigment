@@ -1,6 +1,8 @@
 import type { PigmentKernel, Pigment, Style } from '../types.js';
-import { generateModifierCode, generateColorCode, generateAnsi256Code, generateRgbCode } from './ansi.js';
+import type { Plugin, PigmentContext } from '../types.js';
+import { generateModifierCode, generateColorCode, generateAnsi256CodeForLevel, generateRgbCodeForLevel } from './ansi.js';
 import { MODIFIER_NAMES, COLOR_NAMES, BACKGROUND_COLOR_NAMES, EXTENDED_COLOR_METHODS } from '../constants.js';
+import { PLUGIN_API_PROVIDERS, getPluginApi, getRoot, installPlugin, missingPluginApi } from './plugin-api.js';
 
 const proxyCache = new WeakMap<object, Pigment>();
 
@@ -43,7 +45,7 @@ export function createProxyPigment(kernel: PigmentKernel, styles: Style[] = []):
         if (prop === 'ansi256' || prop === 'bgAnsi256') {
           return (code: number) => {
             const background = prop === 'bgAnsi256';
-            const ansi256Style = generateAnsi256Code(code, background);
+            const ansi256Style = generateAnsi256CodeForLevel(code, background, ctx.level);
             return createProxyPigment(kernel, [...styles, ansi256Style]);
           };
         }
@@ -51,7 +53,7 @@ export function createProxyPigment(kernel: PigmentKernel, styles: Style[] = []):
         if (prop === 'rgb' || prop === 'bgRgb') {
           return (r: number, g: number, b: number) => {
             const background = prop === 'bgRgb';
-            const rgbStyle = generateRgbCode(r, g, b, background);
+            const rgbStyle = generateRgbCodeForLevel(r, g, b, background, ctx.level);
             return createProxyPigment(kernel, [...styles, rgbStyle]);
           };
         }
@@ -65,7 +67,7 @@ export function createProxyPigment(kernel: PigmentKernel, styles: Style[] = []):
             }
             // hexToRgb throws ColorError if invalid, no null check needed
             const { r, g, b } = hexToRgb(color);
-            const rgbStyle = generateRgbCode(r, g, b, background);
+            const rgbStyle = generateRgbCodeForLevel(r, g, b, background, ctx.level);
             return createProxyPigment(kernel, [...styles, rgbStyle]);
           };
         }
@@ -78,7 +80,7 @@ export function createProxyPigment(kernel: PigmentKernel, styles: Style[] = []):
               throw new Error('hslToRgb utility not available');
             }
             const { r, g, b } = hslToRgb(h, s, l);
-            const rgbStyle = generateRgbCode(r, g, b, background);
+            const rgbStyle = generateRgbCodeForLevel(r, g, b, background, ctx.level);
             return createProxyPigment(kernel, [...styles, rgbStyle]);
           };
         }
@@ -88,7 +90,20 @@ export function createProxyPigment(kernel: PigmentKernel, styles: Style[] = []):
         const colorSupport = ctx.colorSupport;
         // visible: show text (with the chained styles) only when colors are
         // supported, otherwise an empty string
-        return (text: string) => (colorSupport.level > 0 ? applyStyles(String(text), styles) : '');
+        return (text: string) => (colorSupport.level > 0 ? applyStyles(String(text), styles, ctx.level) : '');
+      }
+
+      if (prop === 'use') {
+        // Install a plugin on this instance; returns the instance for chaining.
+        return (plugin: Plugin<PigmentContext>) => {
+          installPlugin(kernel, plugin);
+          return getRoot(kernel) ?? createProxyPigment(kernel);
+        };
+      }
+
+      if (Object.prototype.hasOwnProperty.call(PLUGIN_API_PROVIDERS, prop)) {
+        // Methods added by optional plugins (gradient, theme, success, box, ...)
+        return getPluginApi(kernel, prop) ?? missingPluginApi(prop);
       }
 
       return Reflect.get(target, prop);
@@ -98,7 +113,7 @@ export function createProxyPigment(kernel: PigmentKernel, styles: Style[] = []):
       // The callable builder follows JavaScript string coercion for untyped JS callers.
       // eslint-disable-next-line @typescript-eslint/no-base-to-string
       const text = String(argArray[0] ?? '');
-      return applyStyles(text, styles);
+      return applyStyles(text, styles, kernel.getContext().level);
     }
   };
 
@@ -110,8 +125,9 @@ export function createProxyPigment(kernel: PigmentKernel, styles: Style[] = []):
   return pigment;
 }
 
-function applyStyles(text: string, styles: Style[]): string {
-  if (styles.length === 0 || text === '') {
+function applyStyles(text: string, styles: Style[], level: number | undefined): string {
+  // Level 0 (noColor, NO_COLOR, no TTY): plain text, like chalk.
+  if (styles.length === 0 || text === '' || level === 0) {
     return text;
   }
 

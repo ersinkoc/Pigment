@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-01
+
+### Fixed
+- Output now follows the color level, as the `level` / `noColor` options and `NO_COLOR` promised: `createPigment({ level: 0 })`, `createPigment({ noColor: true })`, the default `pigment` instance and default export under `NO_COLOR` (or piped output), and the standalone stylers (`red`, `compose(...)`) return plain text instead of ANSI codes. At level 2, `rgb`/`hex`/`hsl` are downsampled to the closest ANSI 256 color; at level 1, `rgb`/`hex`/`hsl`/`ansi256` become the closest of the 16 basic colors. **Behavior change:** code that relied on getting escape codes at level 0 now gets plain text (an existing test asserted the old behavior and was updated).
+- The default export (`import chalk from '@oxog/pigment'`) now chains like Chalk (`chalk.bold.blue('x')` was a TypeError), `chalk.rgb()/hex()/ansi256()` return chainable stylers, and setting `chalk.level` changes the output.
+- `pigment.builder` was one shared, stateful object, so styles from one `paint()` leaked into the next; every access now returns a new builder. Builders also respect the color level.
+- The optional plugins (gradient, theme, semantic, box, template) were unusable: they added no methods. They now add `gradient(start, end)(text)`, `rainbow()`, `theme.keyword()` etc., `success()` / `error()` / `warning()` / `info()` / `debug()`, `box(text, options)` and `` template`...` `` to the instance, following its color level. Install them with `createPigment({ plugins })` or the new `pigment.use(plugin)`; calling a method without its plugin throws a `PluginError` naming the plugin.
+- `onInit` hooks of plugins passed to `createPigment()` still run, and plugins can now be added right after creation (the kernel's asynchronous `init()` used to block `use()` while it ran).
+- README and llms.txt showed APIs that do not exist (`createPigment().bold()`, `pigment\`...\``, `supportsColor` as an object) and claimed zero dependencies, tree-shaking, a < 3 KB bundle and Chalk drop-in compatibility. They now match the package; measured size is ~15 KB gzipped for the root entry.
+
+### Added
+- Types `PigmentInstance`, `PigmentPluginApi`, `ColorInput`, `ThemeColorType`, `BoxOptions`.
+
 ## [1.1.0] - 2026-11-30
 
 ### Fixed

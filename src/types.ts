@@ -1,5 +1,6 @@
 import type { Plugin as OxogPlugin, Kernel as OxogKernel } from '@oxog/types';
 import type { KernelInstance } from '@oxog/plugin';
+import type { BuilderPigment } from './core/builder.js';
 
 // Re-export @oxog/types for convenience
 export type { MaybePromise, Unsubscribe } from '@oxog/types';
@@ -86,6 +87,64 @@ export type Pigment = {
   bgHsl(h: number, s: number, l: number): Pigment;
   (text: string): string;
 };
+
+/**
+ * A color accepted by plugin methods: `'#rrggbb'` / `'#rgb'`, `'rgb(r, g, b)'`
+ * or `[r, g, b]`.
+ */
+export type ColorInput = string | readonly [number, number, number];
+
+/** Theme color roles used by `themePlugin`. */
+export type ThemeColorType = 'keyword' | 'string' | 'number' | 'comment' | 'error' | 'success' | 'warning' | 'info';
+
+/** Options for `pigment.box()` (`boxPlugin`). */
+export type BoxOptions = {
+  border?: BoxBorder;
+  padding?: number;
+  /** Background color for the whole box. */
+  bgColor?: string;
+};
+
+/**
+ * Methods added to an instance by the optional plugins. Each one throws a
+ * `PluginError` naming the plugin to install when it is missing.
+ */
+export type PigmentPluginApi = {
+  /** gradientPlugin: color each character along a gradient. */
+  gradient(start: ColorInput, end: ColorInput): (text: string) => string;
+  /** gradientPlugin: rainbow-colored text. */
+  rainbow(text: string): string;
+  /** themePlugin: style text with a theme role color. */
+  theme: Record<ThemeColorType, (text: string) => string>;
+  /** semanticPlugin */
+  success(text: string): string;
+  /** semanticPlugin */
+  error(text: string): string;
+  /** semanticPlugin */
+  warning(text: string): string;
+  /** semanticPlugin */
+  info(text: string): string;
+  /** semanticPlugin */
+  debug(text: string): string;
+  /** boxPlugin: draw a box around text. */
+  box(text: string, options?: BoxOptions): string;
+  /** templatePlugin: tagged template with `{style.chain text}` blocks. */
+  template(strings: TemplateStringsArray, ...values: unknown[]): string;
+};
+
+/**
+ * What `createPigment()` returns (and the `pigment` export): the chainable
+ * styler plus instance members.
+ */
+export type PigmentInstance = Pigment &
+  PigmentPluginApi & {
+    /** A new builder on every access. */
+    readonly builder: BuilderPigment;
+    readonly level: number;
+    readonly supportsColor: ColorSupport;
+    /** Install a plugin on this instance; returns the instance. */
+    use(plugin: Plugin<PigmentContext>): PigmentInstance;
+  };
 
 /**
  * Plugin interface - re-exported from @oxog/types.

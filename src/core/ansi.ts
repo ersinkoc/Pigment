@@ -1,6 +1,7 @@
 import { ANSI_MODIFIERS, ANSI_FOREGROUND_COLORS, ANSI_FOREGROUND_BRIGHT_COLORS, ANSI_BACKGROUND_COLORS, ANSI_BACKGROUND_BRIGHT_COLORS } from '../constants.js';
 import type { Style } from '../types.js';
 import { StyleError } from '../errors.js';
+import { rgbToAnsi256 } from '../utils/rgb-to-ansi256.js';
 
 export function generateModifierCode(name: string): Style {
   const modifier = ANSI_MODIFIERS[name as keyof typeof ANSI_MODIFIERS];
@@ -95,4 +96,105 @@ export function generateRgbCode(r: number, g: number, b: number, background = fa
 
 export function generateResetCode(): string {
   return '\x1b[0m';
+}
+
+/**
+ * Convert an ANSI 256 palette index to the closest basic (16-color) SGR code
+ * (30–37 / 90–97). Same algorithm as chalk's ansi-styles.
+ */
+export function ansi256ToAnsi16(code: number): number {
+  if (code < 8) {
+    return 30 + code;
+  }
+
+  if (code < 16) {
+    return 90 + (code - 8);
+  }
+
+  let red: number;
+  let green: number;
+  let blue: number;
+
+  if (code >= 232) {
+    red = ((code - 232) * 10 + 8) / 255;
+    green = red;
+    blue = red;
+  } else {
+    const index = code - 16;
+    const remainder = index % 36;
+    red = Math.floor(index / 36) / 5;
+    green = Math.floor(remainder / 6) / 5;
+    blue = (remainder % 6) / 5;
+  }
+
+  const value = Math.max(red, green, blue) * 2;
+  if (value === 0) {
+    return 30;
+  }
+
+  let result = 30 + ((Math.round(blue) << 2) | (Math.round(green) << 1) | Math.round(red));
+  if (value === 2) {
+    result += 60;
+  }
+
+  return result;
+}
+
+/** Color level used when a context does not say (plain kernels in tests). */
+function effectiveLevel(level: number | undefined): number {
+  return level ?? 3;
+}
+
+/** A basic 16-color style for a palette index. */
+function ansi16Style(name: string, paletteCode: number, background: boolean): Style {
+  const code = ansi256ToAnsi16(paletteCode) + (background ? 10 : 0);
+  return {
+    name,
+    code,
+    open: `\x1b[${code}m`,
+    close: `\x1b[${background ? 49 : 39}m`,
+    type: 'color',
+    background
+  };
+}
+
+/**
+ * ANSI 256 style for the given color level: unchanged at level 2+, the closest
+ * basic color at level 1.
+ */
+export function generateAnsi256CodeForLevel(code: number, background: boolean, level: number | undefined): Style {
+  const style = generateAnsi256Code(code, background);
+  if (effectiveLevel(level) >= 2) {
+    return style;
+  }
+  return ansi16Style(style.name, code, background);
+}
+
+/**
+ * RGB style for the given color level: 24-bit at level 3, the closest ANSI 256
+ * color at level 2, the closest basic color at level 1.
+ */
+export function generateRgbCodeForLevel(r: number, g: number, b: number, background: boolean, level: number | undefined): Style {
+  const style = generateRgbCode(r, g, b, background);
+  const effective = effectiveLevel(level);
+  if (effective >= 3) {
+    return style;
+  }
+
+  const paletteCode = rgbToAnsi256(r, g, b);
+  if (effective === 2) {
+    return { ...generateAnsi256Code(paletteCode, background), name: style.name };
+  }
+  return ansi16Style(style.name, paletteCode, background);
+}
+
+/**
+ * Wrap text in an RGB color for the given level; plain text at level 0.
+ */
+export function paintRgb(text: string, rgb: { r: number; g: number; b: number }, background: boolean, level: number | undefined): string {
+  if (level === 0 || text === '') {
+    return text;
+  }
+  const style = generateRgbCodeForLevel(rgb.r, rgb.g, rgb.b, background, level);
+  return `${style.open}${text}${style.close}`;
 }

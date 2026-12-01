@@ -4,6 +4,10 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
+    // Tests describe colored output: run them in a truecolor environment, as
+    // in a modern terminal. Detection tests set or clear the variables they
+    // need themselves.
+    env: { FORCE_COLOR: '3' },
     include: ['tests/**/*.{test,spec}.{ts,tsx}'],
     exclude: ['node_modules', 'dist', 'examples', 'website'],
     coverage: {

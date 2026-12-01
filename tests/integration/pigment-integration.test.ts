@@ -282,10 +282,9 @@ describe('Pigment Integration Tests', () => {
   describe('Environment compatibility', () => {
     it('should handle level 0 (no colors)', () => {
       const p = createPigment({ level: 0 });
-      // Even at level 0, the styling methods still work (they just add ANSI codes)
-      // The actual stripping of colors would be done by the terminal or a strip-ansi utility
-      const result = p.red('test');
-      expect(result).toContain('test');
+      // Level 0 means no colors: stylers return the text unchanged (like chalk)
+      expect(p.red('test')).toBe('test');
+      expect(p.bold.bgBlue.rgb(1, 2, 3)('test')).toBe('test');
     });
 
     it('should handle level 1 (basic colors)', () => {

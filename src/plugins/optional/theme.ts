@@ -1,5 +1,11 @@
 import type { Plugin, ThemePluginOptions, ThemePreset, PigmentContext, PigmentKernel } from '../../types.js';
 import { THEME_PRESETS } from '../../constants.js';
+import { paintRgb } from '../../core/ansi.js';
+import { registerPluginApi } from '../../core/plugin-api.js';
+import { hexToRgb } from '../../utils/hex-to-rgb.js';
+import type { ThemeColorType } from '../../types.js';
+
+const THEME_COLOR_TYPES: readonly ThemeColorType[] = ['keyword', 'string', 'number', 'comment', 'error', 'success', 'warning', 'info'];
 
 /**
  * Optional plugin that provides predefined color themes.
@@ -43,6 +49,19 @@ export function themePlugin(options?: ThemePluginOptions): Plugin<PigmentContext
           enabled: true
         }
       } as Partial<PigmentContext>);
+
+      // Instance API: pigment.theme.keyword(text), pigment.theme.error(text), ...
+      const api = {} as Record<ThemeColorType, (text: string) => string>;
+      for (const type of THEME_COLOR_TYPES) {
+        const color = (theme as Partial<Record<ThemeColorType, string>>)[type];
+        api[type] = (text: string) => {
+          if (!color) {
+            throw new Error(`Unknown theme color type: ${type}`);
+          }
+          return paintRgb(String(text), hexToRgb(color), false, k.getContext().level);
+        };
+      }
+      registerPluginApi(kernel, 'theme', api);
 
       k.on('style:theme', (data) => {
         const { type, text } = data as { type: keyof typeof theme; text: string };

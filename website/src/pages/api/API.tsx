@@ -12,13 +12,13 @@ console.log(p.red('Custom instance'));`;
 
 const chalkCompatCode = `import chalk from '@oxog/pigment';
 
-// Chalk-like method names, one style per call
+// Chalk-style: every style chains
 console.log(chalk.red('Error'));
-console.log(chalk.hex('#FF6B6B')('Coral'));
+console.log(chalk.bold.blue('Bold blue'));
+console.log(chalk.hex('#FF6B6B').underline('Coral'));
 console.log(chalk.level); // detected level, 0-3
 
-// No chaining: chalk.bold.blue is undefined.
-// Chain with the pigment instance instead: pigment.bold.blue('Bold blue')`;
+chalk.level = 0; // like chalk: plain text from now on`;
 
 const composeCode = `import { compose, bold, red, underline } from '@oxog/pigment';
 
@@ -253,8 +253,8 @@ export function API() {
       <section className="mb-12">
         <h2 className="text-2xl font-semibold mb-4">Extended Colors</h2>
         <p className="text-muted-foreground mb-4">
-          Hex, RGB and HSL produce 24-bit (true color) escape codes; ansi256 produces 256-color codes.
-          The codes are emitted as-is, whatever the detected color level:
+          Hex, RGB and HSL produce 24-bit (true color) escape codes at level 3; ansi256 produces 256-color codes. At lower
+          levels they are downsampled (see Color Levels):
         </p>
         <CodeBlock code={extendedColorCode} language="typescript" filename="extended-colors.ts" />
       </section>
@@ -274,17 +274,17 @@ export function API() {
             <tr className="border-b border-border">
               <td className="py-2 font-mono">0</td>
               <td className="py-2">Disabled</td>
-              <td className="py-2 text-muted-foreground">No color support detected</td>
+              <td className="py-2 text-muted-foreground">No color support: stylers return plain text</td>
             </tr>
             <tr className="border-b border-border">
               <td className="py-2 font-mono">1</td>
               <td className="py-2">Basic</td>
-              <td className="py-2 text-muted-foreground">16 colors (standard ANSI)</td>
+              <td className="py-2 text-muted-foreground">16 colors; rgb/hex/hsl/ansi256 use the closest basic color</td>
             </tr>
             <tr className="border-b border-border">
               <td className="py-2 font-mono">2</td>
               <td className="py-2">256 Colors</td>
-              <td className="py-2 text-muted-foreground">256 color palette</td>
+              <td className="py-2 text-muted-foreground">256 colors; rgb/hex/hsl use the closest palette color</td>
             </tr>
             <tr>
               <td className="py-2 font-mono">3</td>
@@ -294,11 +294,12 @@ export function API() {
           </tbody>
         </table>
         <p className="text-muted-foreground mt-4">
-          In 1.1.0 the level is informational: it is reported by <code className="font-mono text-sm">pigment.level</code>,{' '}
-          <code className="font-mono text-sm">supportsColor()</code> and used by <code className="font-mono text-sm">visible()</code>,
-          but the stylers emit the same ANSI codes at every level. They do not strip codes at level 0 and do not
-          downsample true colors at levels 1-2. Check <code className="font-mono text-sm">pigment.level</code> yourself if output
-          may go to a file or a pipe.
+          Each instance uses its own level (<code className="font-mono text-sm">{'createPigment({ level })'}</code>, or detected:
+          piped output and <code className="font-mono text-sm">NO_COLOR</code> give level 0). Standalone stylers such as{' '}
+          <code className="font-mono text-sm">red</code> and <code className="font-mono text-sm">compose(...)</code> use the detected
+          level. For example <code className="font-mono text-sm">{"createPigment({ level: 1 }).rgb(255, 0, 0)('x')"}</code> emits{' '}
+          <code className="font-mono text-sm">\x1b[91m</code> and level 2 turns <code className="font-mono text-sm">#ff8800</code> into{' '}
+          <code className="font-mono text-sm">\x1b[38;5;214m</code>.
         </p>
       </section>
 
