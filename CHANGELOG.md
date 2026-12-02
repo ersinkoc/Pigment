@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-02
+
 ### Fixed
 - `gradient()` and `rainbow()` colored each code point, so emoji ZWJ sequences (👨‍👩‍👧), skin-tone modifiers and flags (🇹🇷) were split into separately colored pieces. They now color whole graphemes (via `Intl.Segmenter`, with a code-point fallback where it is missing). The `style:gradient` / `style:rainbow` event handlers, which still split emoji into broken UTF-16 halves, do the same.
 - Chained styles that share a close code re-opened in the wrong order inside nested text: in `pigment.red.blue(`a${pigment.green('b')}c`)` the `c` turned red although the chain is blue (the same for `bold.dim` and the builder). Styles that share a close code are now re-opened together, in chain order.
@@ -165,7 +167,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [npm Package](https://www.npmjs.com/package/@oxog/pigment)
 - [Issue Tracker](https://github.com/ersinkoc/pigment/issues)
 
-[Unreleased]: https://github.com/ersinkoc/pigment/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/ersinkoc/pigment/compare/v1.3.1...HEAD
+[1.3.1]: https://github.com/ersinkoc/pigment/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/ersinkoc/pigment/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/ersinkoc/pigment/compare/v1.1.1...v1.2.0
 [1.0.2]: https://github.com/ersinkoc/pigment/compare/v1.0.1...v1.0.2
