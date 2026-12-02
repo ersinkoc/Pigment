@@ -13,5 +13,7 @@ export function rgbToAnsi256(r: number, g: number, b: number): number {
     return Math.round(((clampedR - 8) / 247) * 24) + 232;
   }
 
-  return Math.round(clampedR / 51) * 36 + Math.round(clampedG / 51) * 6 + Math.round(clampedB / 51) + 16;
+  return (
+    Math.round(clampedR / 51) * 36 + Math.round(clampedG / 51) * 6 + Math.round(clampedB / 51) + 16
+  );
 }

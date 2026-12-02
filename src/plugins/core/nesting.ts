@@ -25,9 +25,9 @@ export function nestingPlugin(): Plugin<PigmentContext> {
 
       k.updateContext({
         nesting: {
-          enabled: true
-        }
+          enabled: true,
+        },
       } as Partial<PigmentContext>);
-    }
+    },
   };
 }

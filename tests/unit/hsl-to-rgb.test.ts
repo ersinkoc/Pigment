@@ -66,12 +66,12 @@ describe('HSL to RGB Conversion', () => {
         hslToRgb(120, 100, 50),
         hslToRgb(180, 100, 50),
         hslToRgb(240, 100, 50),
-        hslToRgb(300, 100, 50)
+        hslToRgb(300, 100, 50),
       ];
 
       expect(colors[0]).toEqual({ r: 255, g: 0, b: 0 });
       expect(colors[1]).toEqual({ r: 255, g: 255, b: 0 });
-      expect(colors[2]).toEqual({ r: 0, g: 255, b:  0 });
+      expect(colors[2]).toEqual({ r: 0, g: 255, b: 0 });
       expect(colors[3]).toEqual({ r: 0, g: 255, b: 255 });
       expect(colors[4]).toEqual({ r: 0, g: 0, b: 255 });
       expect(colors[5]).toEqual({ r: 255, g: 0, b: 255 });

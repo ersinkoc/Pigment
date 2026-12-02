@@ -22,8 +22,8 @@ export function ansi256Plugin(): Plugin<PigmentContext> {
       k.updateContext({
         ansi256: {
           enabled: true,
-          supports256: ctx.colorSupport?.has256 ?? false
-        }
+          supports256: ctx.colorSupport?.has256 ?? false,
+        },
       } as Partial<PigmentContext>);
 
       k.on('color:ansi256', (data) => {
@@ -42,9 +42,9 @@ export function ansi256Plugin(): Plugin<PigmentContext> {
           open: `\x1b[${prefix};5;${code}m`,
           close: `\x1b[${closeCode}m`,
           type: 'color' as const,
-          background
+          background,
         };
       });
-    }
+    },
   };
 }

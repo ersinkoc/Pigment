@@ -10,7 +10,8 @@ export function detectPlatform(): Platform {
   const isNode = typeof process !== 'undefined' && process.versions?.node !== undefined;
   const isBrowser = typeof window !== 'undefined' && typeof document !== 'undefined';
   const isWindows = isNode && process.platform === 'win32';
-  const isCI = isNode && (process.env.CI === 'true' || process.env.CONTINUOUS_INTEGRATION === 'true');
+  const isCI =
+    isNode && (process.env.CI === 'true' || process.env.CONTINUOUS_INTEGRATION === 'true');
   const hasTTY = isNode && process.stdout?.isTTY === true;
 
   cachedPlatform = { isNode, isBrowser, isWindows, isCI, hasTTY };

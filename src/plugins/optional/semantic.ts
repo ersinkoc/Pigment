@@ -29,7 +29,7 @@ export function semanticPlugin(options?: SemanticPluginOptions): Plugin<PigmentC
     error: colors.error ?? '#ff5555',
     warning: colors.warning ?? '#ffb86c',
     info: colors.info ?? '#8be9fd',
-    debug: colors.debug ?? '#6272a4'
+    debug: colors.debug ?? '#6272a4',
   };
 
   return {
@@ -42,8 +42,8 @@ export function semanticPlugin(options?: SemanticPluginOptions): Plugin<PigmentC
       k.updateContext({
         semantic: {
           colors: defaultColors,
-          enabled: true
-        }
+          enabled: true,
+        },
       } as Partial<PigmentContext>);
 
       const ctx = k.getContext();
@@ -55,7 +55,9 @@ export function semanticPlugin(options?: SemanticPluginOptions): Plugin<PigmentC
       // Instance methods: pigment.success(text), pigment.error(text), ...
       for (const [name, color] of Object.entries(defaultColors)) {
         const rgb = hexToRgb(color);
-        registerPluginApi(kernel, name, (text: string) => paintRgb(String(text), rgb, false, k.getContext().level));
+        registerPluginApi(kernel, name, (text: string) =>
+          paintRgb(String(text), rgb, false, k.getContext().level)
+        );
       }
 
       // hexToRgb throws ColorError for invalid hex, so no null check needed
@@ -83,6 +85,6 @@ export function semanticPlugin(options?: SemanticPluginOptions): Plugin<PigmentC
         const { r, g, b } = hexToRgb(defaultColors.debug);
         return `\x1b[38;2;${r};${g};${b}m${(data as { text: string }).text}\x1b[39m`;
       });
-    }
+    },
   };
 }

@@ -1,9 +1,25 @@
 import type { PigmentKernel, Pigment, Style } from '../types.js';
 import type { Plugin, PigmentContext } from '../types.js';
-import { generateModifierCode, generateColorCode, generateAnsi256CodeForLevel, generateRgbCodeForLevel } from './ansi.js';
+import {
+  generateModifierCode,
+  generateColorCode,
+  generateAnsi256CodeForLevel,
+  generateRgbCodeForLevel,
+} from './ansi.js';
 import { reopenNested } from './styler.js';
-import { MODIFIER_NAMES, COLOR_NAMES, BACKGROUND_COLOR_NAMES, EXTENDED_COLOR_METHODS } from '../constants.js';
-import { getPluginApi, getRoot, installPlugin, isPluginApiName, missingPluginApi } from './plugin-api.js';
+import {
+  MODIFIER_NAMES,
+  COLOR_NAMES,
+  BACKGROUND_COLOR_NAMES,
+  EXTENDED_COLOR_METHODS,
+} from '../constants.js';
+import {
+  getPluginApi,
+  getRoot,
+  installPlugin,
+  isPluginApiName,
+  missingPluginApi,
+} from './plugin-api.js';
 
 const proxyCache = new WeakMap<object, Pigment>();
 
@@ -30,19 +46,22 @@ export function createProxyPigment(kernel: PigmentKernel, styles: Style[] = []):
         return ctx.colorSupport;
       }
 
-      if (MODIFIER_NAMES.some(name => name === prop)) {
+      if (MODIFIER_NAMES.some((name) => name === prop)) {
         const modifierStyle = generateModifierCode(prop);
         return createProxyPigment(kernel, [...styles, modifierStyle]);
       }
 
-      if (COLOR_NAMES.some(name => name === prop) || BACKGROUND_COLOR_NAMES.some(name => name === prop)) {
+      if (
+        COLOR_NAMES.some((name) => name === prop) ||
+        BACKGROUND_COLOR_NAMES.some((name) => name === prop)
+      ) {
         const background = prop.startsWith('bg');
         const colorName = background ? prop.slice(2) : prop;
         const colorStyle = generateColorCode(colorName, background);
         return createProxyPigment(kernel, [...styles, colorStyle]);
       }
 
-      if (EXTENDED_COLOR_METHODS.some(name => name === prop)) {
+      if (EXTENDED_COLOR_METHODS.some((name) => name === prop)) {
         if (prop === 'ansi256' || prop === 'bgAnsi256') {
           return (code: number) => {
             const background = prop === 'bgAnsi256';
@@ -93,7 +112,8 @@ export function createProxyPigment(kernel: PigmentKernel, styles: Style[] = []):
         const colorSupport = ctx.colorSupport;
         // visible: show text (with the chained styles) only when colors are
         // supported, otherwise an empty string
-        return (text: string) => (colorSupport.level > 0 ? applyStyles(String(text), styles, ctx.level) : '');
+        return (text: string) =>
+          colorSupport.level > 0 ? applyStyles(String(text), styles, ctx.level) : '';
       }
 
       if (prop === 'use') {
@@ -117,7 +137,7 @@ export function createProxyPigment(kernel: PigmentKernel, styles: Style[] = []):
       // eslint-disable-next-line @typescript-eslint/no-base-to-string
       const text = String(argArray[0] ?? '');
       return applyStyles(text, styles, kernel.getContext().level);
-    }
+    },
   };
 
   // The function body is never executed because the apply trap intercepts all calls
@@ -136,7 +156,10 @@ function applyStyles(text: string, styles: Style[], level: number | undefined): 
   }
 
   const open = styles.map((style) => style.open).join('');
-  const close = [...styles].reverse().map((style) => style.close).join('');
+  const close = [...styles]
+    .reverse()
+    .map((style) => style.close)
+    .join('');
 
   // Nested styles: re-open the chain where inner text closes one of its styles
   const result = reopenNested(text, styles);

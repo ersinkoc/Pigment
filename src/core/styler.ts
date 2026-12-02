@@ -14,7 +14,10 @@ export function applyStyles(text: string, styles: Style[]): string {
   }
 
   const open = styles.map((style) => style.open).join('');
-  const close = [...styles].reverse().map((style) => style.close).join('');
+  const close = [...styles]
+    .reverse()
+    .map((style) => style.close)
+    .join('');
   return `${open}${text}${close}`;
 }
 

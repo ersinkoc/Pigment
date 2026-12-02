@@ -20,7 +20,9 @@ import { createPigment } from '../../core/factory.js';
  * log.pigment.red('Error message');
  * ```
  */
-export function pigmentPlugin<TContext = unknown>(options?: PigmentPluginOptions): Plugin<TContext> {
+export function pigmentPlugin<TContext = unknown>(
+  options?: PigmentPluginOptions
+): Plugin<TContext> {
   const theme = options?.theme ?? 'monokai';
   const level = options?.level;
 
@@ -43,7 +45,7 @@ export function pigmentPlugin<TContext = unknown>(options?: PigmentPluginOptions
           theme,
           level,
           themeColors,
-          enabled: true
+          enabled: true,
         },
         colors: {
           red: pigment.red,
@@ -57,13 +59,23 @@ export function pigmentPlugin<TContext = unknown>(options?: PigmentPluginOptions
           bold: pigment.bold,
           dim: pigment.dim,
           italic: pigment.italic,
-          underline: pigment.underline
-        }
+          underline: pigment.underline,
+        },
       } as unknown as Partial<TContext>);
 
       k.on('ecosystem:style', (data) => {
-        const { text, type, preset: presetOverride } = data as { text: string; type?: 'success' | 'error' | 'warning' | 'info'; preset?: ThemePreset };
-        const activeTheme = presetOverride ? THEME_PRESETS[presetOverride] ?? themeColors : themeColors;
+        const {
+          text,
+          type,
+          preset: presetOverride,
+        } = data as {
+          text: string;
+          type?: 'success' | 'error' | 'warning' | 'info';
+          preset?: ThemePreset;
+        };
+        const activeTheme = presetOverride
+          ? (THEME_PRESETS[presetOverride] ?? themeColors)
+          : themeColors;
 
         if (type && activeTheme[type as keyof typeof activeTheme]) {
           const color = activeTheme[type as keyof typeof activeTheme];
@@ -81,7 +93,7 @@ export function pigmentPlugin<TContext = unknown>(options?: PigmentPluginOptions
           info: themeColors.info,
           success: themeColors.success,
           warning: themeColors.warning,
-          error: themeColors.error
+          error: themeColors.error,
         };
 
         const color = colorMap[level] ?? themeColors.info;
@@ -89,6 +101,6 @@ export function pigmentPlugin<TContext = unknown>(options?: PigmentPluginOptions
         const { r, g, b } = hexToRgb(color);
         return `\x1b[38;2;${r};${g};${b}m${message}\x1b[39m`;
       });
-    }
+    },
   };
 }

@@ -1,11 +1,26 @@
-import type { Plugin, ThemePluginOptions, ThemePreset, PigmentContext, PigmentKernel } from '../../types.js';
+import type {
+  Plugin,
+  ThemePluginOptions,
+  ThemePreset,
+  PigmentContext,
+  PigmentKernel,
+} from '../../types.js';
 import { THEME_PRESETS } from '../../constants.js';
 import { paintRgb } from '../../core/ansi.js';
 import { registerPluginApi } from '../../core/plugin-api.js';
 import { hexToRgb } from '../../utils/hex-to-rgb.js';
 import type { ThemeColorType } from '../../types.js';
 
-const THEME_COLOR_TYPES: readonly ThemeColorType[] = ['keyword', 'string', 'number', 'comment', 'error', 'success', 'warning', 'info'];
+const THEME_COLOR_TYPES: readonly ThemeColorType[] = [
+  'keyword',
+  'string',
+  'number',
+  'comment',
+  'error',
+  'success',
+  'warning',
+  'info',
+];
 
 /**
  * Optional plugin that provides predefined color themes.
@@ -46,8 +61,8 @@ export function themePlugin(options?: ThemePluginOptions): Plugin<PigmentContext
         theme: {
           preset,
           colors: theme,
-          enabled: true
-        }
+          enabled: true,
+        },
       } as Partial<PigmentContext>);
 
       // Instance API: pigment.theme.keyword(text), pigment.theme.error(text), ...
@@ -115,7 +130,7 @@ export function themePlugin(options?: ThemePluginOptions): Plugin<PigmentContext
       k.on('style:theme:info', (data) => {
         k.emit('style:theme', { type: 'info', text: (data as { text: string }).text });
       });
-    }
+    },
   };
 }
 

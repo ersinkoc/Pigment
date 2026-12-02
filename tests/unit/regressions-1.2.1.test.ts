@@ -14,7 +14,9 @@ describe('gradient() and rainbow() keep astral characters whole', () => {
     const p = createPigment({ level: 3, forceColor: true, plugins: [gradientPlugin()] });
     const g = p.gradient('#ff0000', '#0000ff')('a😀b');
     expect(LONE_SURROGATE.test(g)).toBe(false);
-    expect(g).toBe(`${ESC}38;2;255;0;0ma${ESC}39m${ESC}38;2;142;0;113m😀${ESC}39m${ESC}38;2;0;0;255mb${ESC}39m`);
+    expect(g).toBe(
+      `${ESC}38;2;255;0;0ma${ESC}39m${ESC}38;2;142;0;113m😀${ESC}39m${ESC}38;2;0;0;255mb${ESC}39m`
+    );
     expect(p.rainbow('😀')).toBe(`${ESC}38;2;255;0;0m😀${ESC}39m`);
     expect(p.gradient('#ff0000', '#0000ff')('')).toBe('');
   });
@@ -24,7 +26,9 @@ describe('box() aligns styled and wide text', () => {
   const p = createPigment({ level: 3, forceColor: true, plugins: [boxPlugin()] });
 
   it('ignores escape codes when measuring (was: border too wide)', () => {
-    expect(p.box(`${p.red('hi')}\nhello`)).toBe(`┌───────┐\n│ ${ESC}31mhi${ESC}39m    │\n│ hello │\n└───────┘`);
+    expect(p.box(`${p.red('hi')}\nhello`)).toBe(
+      `┌───────┐\n│ ${ESC}31mhi${ESC}39m    │\n│ hello │\n└───────┘`
+    );
   });
 
   it('counts CJK and emoji as two columns, combining marks as zero', () => {

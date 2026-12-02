@@ -59,9 +59,13 @@ export {
   bgWhiteBright,
   bgGray,
   bgGrey,
-  compose
+  compose,
 } from './core/composer.js';
-export { detectColorSupport, supportsColor, resetColorSupportCache } from './utils/color-support.js';
+export {
+  detectColorSupport,
+  supportsColor,
+  resetColorSupportCache,
+} from './utils/color-support.js';
 export { hexToRgb, validateHex } from './utils/hex-to-rgb.js';
 export { hslToRgb } from './utils/hsl-to-rgb.js';
 export { rgbToAnsi256 } from './utils/rgb-to-ansi256.js';

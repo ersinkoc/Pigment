@@ -26,15 +26,15 @@ export default defineConfig({
         '**/*.test.ts',
         '**/*.spec.ts',
         '.eslintrc.cjs',
-        'src/types.ts'
+        'src/types.ts',
       ],
       clean: true,
       thresholds: {
         statements: 100,
         branches: 100,
         functions: 100,
-        lines: 100
-      }
-    }
-  }
+        lines: 100,
+      },
+    },
+  },
 });

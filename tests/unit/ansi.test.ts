@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { generateModifierCode, generateColorCode, generateAnsi256Code, generateRgbCode, generateResetCode } from '../../src/core/ansi';
+import {
+  generateModifierCode,
+  generateColorCode,
+  generateAnsi256Code,
+  generateRgbCode,
+  generateResetCode,
+} from '../../src/core/ansi';
 import { StyleError } from '../../src/errors';
 
 describe('ANSI Code Generation', () => {
@@ -11,7 +17,7 @@ describe('ANSI Code Generation', () => {
         code: -1,
         open: '\x1b[1m',
         close: '\x1b[22m',
-        type: 'modifier'
+        type: 'modifier',
       });
     });
 
@@ -35,7 +41,7 @@ describe('ANSI Code Generation', () => {
         open: '\x1b[31m',
         close: '\x1b[39m',
         type: 'color',
-        background: false
+        background: false,
       });
     });
 

@@ -28,7 +28,9 @@ describe('Styler', () => {
 
   describe('applyStyles', () => {
     it('should apply single style', () => {
-      const styles = [{ name: 'bold', code: 1, open: '\x1b[1m', close: '\x1b[22m', type: 'modifier' as const }];
+      const styles = [
+        { name: 'bold', code: 1, open: '\x1b[1m', close: '\x1b[22m', type: 'modifier' as const },
+      ];
       const result = applyStyles('test', styles);
       expect(result).toBe('\x1b[1mtest\x1b[22m');
     });
@@ -36,7 +38,14 @@ describe('Styler', () => {
     it('should apply multiple styles', () => {
       const styles = [
         { name: 'bold', code: 1, open: '\x1b[1m', close: '\x1b[22m', type: 'modifier' as const },
-        { name: 'red', code: 31, open: '\x1b[31m', close: '\x1b[39m', type: 'color' as const, background: false }
+        {
+          name: 'red',
+          code: 31,
+          open: '\x1b[31m',
+          close: '\x1b[39m',
+          type: 'color' as const,
+          background: false,
+        },
       ];
       const result = applyStyles('test', styles);
       expect(result).toBe('\x1b[1m\x1b[31mtest\x1b[39m\x1b[22m');
@@ -50,7 +59,7 @@ describe('Styler', () => {
     it('should close styles in reverse order', () => {
       const styles = [
         { name: 'bold', code: 1, open: '\x1b[1m', close: '\x1b[22m', type: 'modifier' as const },
-        { name: 'dim', code: 2, open: '\x1b[2m', close: '\x1b[22m', type: 'modifier' as const }
+        { name: 'dim', code: 2, open: '\x1b[2m', close: '\x1b[22m', type: 'modifier' as const },
       ];
       const result = applyStyles('test', styles);
       expect(result).toBe('\x1b[1m\x1b[2mtest\x1b[22m\x1b[22m');

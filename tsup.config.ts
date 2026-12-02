@@ -6,7 +6,11 @@ import { defineConfig } from 'tsup';
 const OXOG = /^@oxog\//;
 
 export default defineConfig({
-  entry: { index: 'src/index.ts', 'plugins/index': 'src/plugins/index.ts', core: 'src/core-entry.ts' },
+  entry: {
+    index: 'src/index.ts',
+    'plugins/index': 'src/plugins/index.ts',
+    core: 'src/core-entry.ts',
+  },
   format: ['esm', 'cjs'],
   dts: { resolve: [OXOG] },
   splitting: false,
@@ -16,6 +20,6 @@ export default defineConfig({
   target: 'es2022',
   noExternal: [OXOG],
   banner: {
-    js: '/**\n * @oxog/pigment - Terminal styling\n * MIT License - https://pigment.oxog.dev\n */'
-  }
+    js: '/**\n * @oxog/pigment - Terminal styling\n * MIT License - https://pigment.oxog.dev\n */',
+  },
 });

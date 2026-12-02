@@ -280,10 +280,10 @@ describe('Color Support Detection', () => {
           isBrowser: true,
           isBun: false,
           isDeno: false,
-          isCI: false
+          isCI: false,
         }),
         hasTTY: () => false,
-        isCI: () => false
+        isCI: () => false,
       }));
 
       const { detectColorSupport: detect } = await import('../../src/utils/color-support');
@@ -308,10 +308,10 @@ describe('Color Support Detection', () => {
           isBrowser: false,
           isBun: false,
           isDeno: false,
-          isCI: false
+          isCI: false,
         }),
         hasTTY: () => false,
-        isCI: () => false
+        isCI: () => false,
       }));
 
       const { detectColorSupport: detect } = await import('../../src/utils/color-support');
@@ -364,7 +364,8 @@ describe('Color Support Detection', () => {
   describe('environment rules (Node.js compatible)', () => {
     const detectWith = async (env: Record<string, string | undefined>) => {
       vi.resetModules();
-      for (const key of ['NO_COLOR', 'FORCE_COLOR', 'TERM', 'COLORTERM', 'CI']) delete process.env[key];
+      for (const key of ['NO_COLOR', 'FORCE_COLOR', 'TERM', 'COLORTERM', 'CI'])
+        delete process.env[key];
       Object.assign(process.env, env);
       process.env.CI = env.CI ?? 'true';
       const { detectColorSupport: detect } = await import('../../src/utils/color-support');

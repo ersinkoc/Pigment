@@ -6,7 +6,10 @@ import { MODIFIER_NAMES, COLOR_NAMES, BACKGROUND_COLOR_NAMES } from '../constant
 type ColorLevel = 0 | 1 | 2 | 3;
 
 /** Style names available as chainable properties, like chalk's. */
-type ChalkStyleName = (typeof MODIFIER_NAMES)[number] | (typeof COLOR_NAMES)[number] | (typeof BACKGROUND_COLOR_NAMES)[number];
+type ChalkStyleName =
+  | (typeof MODIFIER_NAMES)[number]
+  | (typeof COLOR_NAMES)[number]
+  | (typeof BACKGROUND_COLOR_NAMES)[number];
 
 /**
  * Chalk-compatible styler. Every style is a chainable, callable property
@@ -75,6 +78,6 @@ for (const name of [...MODIFIER_NAMES, ...COLOR_NAMES, ...BACKGROUND_COLOR_NAMES
     enumerable: false,
     get(this: Chalk) {
       return (this as unknown as { pigment: Pigment }).pigment[name];
-    }
+    },
   });
 }

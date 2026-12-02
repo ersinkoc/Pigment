@@ -19,7 +19,13 @@ function toRgb(color: ColorInput): Rgb | null {
 }
 
 /** Color each character along a gradient from start to end. */
-function paintGradient(text: string, startRgb: Rgb, endRgb: Rgb, steps: number, level: number | undefined): string {
+function paintGradient(
+  text: string,
+  startRgb: Rgb,
+  endRgb: Rgb,
+  steps: number,
+  level: number | undefined
+): string {
   // Graphemes, not UTF-16 units: an emoji must not be split into pieces.
   const chars = splitGraphemes(text);
   if (chars.length === 0) {
@@ -28,7 +34,8 @@ function paintGradient(text: string, startRgb: Rgb, endRgb: Rgb, steps: number, 
   const colors = interpolateColors(startRgb, endRgb, chars.length, Math.max(2, steps));
   let result = '';
   for (let i = 0; i < chars.length; i++) {
-    const colorIndex = chars.length === 1 ? 0 : Math.floor((i / (chars.length - 1)) * (colors.length - 1));
+    const colorIndex =
+      chars.length === 1 ? 0 : Math.floor((i / (chars.length - 1)) * (colors.length - 1));
     // i < chars.length and colorIndex < colors.length: both lookups are in bounds
     result += paintRgb(chars[i]!, colors[colorIndex]!, false, level);
   }
@@ -75,8 +82,8 @@ export function gradientPlugin(options?: GradientPluginOptions): Plugin<PigmentC
       k.updateContext({
         gradient: {
           steps,
-          enabled: true
-        }
+          enabled: true,
+        },
       } as Partial<PigmentContext>);
 
       // Instance methods: pigment.gradient(start, end)(text), pigment.rainbow(text)
@@ -86,15 +93,31 @@ export function gradientPlugin(options?: GradientPluginOptions): Plugin<PigmentC
         if (!startRgb || !endRgb) {
           throw new ColorError(`Invalid gradient color: ${String(startRgb ? end : start)}`);
         }
-        return (text: string) => paintGradient(String(text), startRgb, endRgb, steps, k.getContext().level);
+        return (text: string) =>
+          paintGradient(String(text), startRgb, endRgb, steps, k.getContext().level);
       });
-      registerPluginApi(kernel, 'rainbow', (text: string) => paintRainbow(String(text), steps, k.getContext().level));
+      registerPluginApi(kernel, 'rainbow', (text: string) =>
+        paintRainbow(String(text), steps, k.getContext().level)
+      );
 
       k.on('style:gradient', (data) => {
-        const { start, end, text, steps: gradientSteps = steps } = data as { start: string; end: string; text: string; steps?: number };
+        const {
+          start,
+          end,
+          text,
+          steps: gradientSteps = steps,
+        } = data as { start: string; end: string; text: string; steps?: number };
 
-        const startRgb = start.startsWith('#') ? hexToRgb(start) : start.startsWith('rgb(') ? parseRgb(start) : hexToRgb(start);
-        const endRgb = end.startsWith('#') ? hexToRgb(end) : end.startsWith('rgb(') ? parseRgb(end) : hexToRgb(end);
+        const startRgb = start.startsWith('#')
+          ? hexToRgb(start)
+          : start.startsWith('rgb(')
+            ? parseRgb(start)
+            : hexToRgb(start);
+        const endRgb = end.startsWith('#')
+          ? hexToRgb(end)
+          : end.startsWith('rgb(')
+            ? parseRgb(end)
+            : hexToRgb(end);
 
         if (!startRgb || !endRgb) {
           return text;
@@ -138,7 +161,7 @@ export function gradientPlugin(options?: GradientPluginOptions): Plugin<PigmentC
 
         return result;
       });
-    }
+    },
   };
 }
 
@@ -150,7 +173,12 @@ function parseRgb(rgb: string): { r: number; g: number; b: number } | null {
   return { r: Number(match[1]), g: Number(match[2]), b: Number(match[3]) };
 }
 
-function interpolateColors(start: { r: number; g: number; b: number }, end: { r: number; g: number; b: number }, length: number, steps: number): Array<{ r: number; g: number; b: number }> {
+function interpolateColors(
+  start: { r: number; g: number; b: number },
+  end: { r: number; g: number; b: number },
+  length: number,
+  steps: number
+): Array<{ r: number; g: number; b: number }> {
   const colors: Array<{ r: number; g: number; b: number }> = [];
 
   for (let i = 0; i < steps; i++) {
@@ -158,14 +186,17 @@ function interpolateColors(start: { r: number; g: number; b: number }, end: { r:
     colors.push({
       r: Math.round(start.r + (end.r - start.r) * ratio),
       g: Math.round(start.g + (end.g - start.g) * ratio),
-      b: Math.round(start.b + (end.b - start.b) * ratio)
+      b: Math.round(start.b + (end.b - start.b) * ratio),
     });
   }
 
   return colors;
 }
 
-function generateRainbowColors(length: number, steps: number): Array<{ r: number; g: number; b: number }> {
+function generateRainbowColors(
+  length: number,
+  steps: number
+): Array<{ r: number; g: number; b: number }> {
   const colors: Array<{ r: number; g: number; b: number }> = [];
 
   for (let i = 0; i < steps; i++) {

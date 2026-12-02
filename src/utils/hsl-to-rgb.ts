@@ -19,7 +19,10 @@ export function hslToRgb(h: number, s: number, l: number): { r: number; g: numbe
       return p;
     };
 
-    const q = lNormalized < 0.5 ? lNormalized * (1 + sNormalized) : lNormalized + sNormalized - lNormalized * sNormalized;
+    const q =
+      lNormalized < 0.5
+        ? lNormalized * (1 + sNormalized)
+        : lNormalized + sNormalized - lNormalized * sNormalized;
     const p = 2 * lNormalized - q;
 
     r = hue2rgb(p, q, hNormalized + 1 / 3);
@@ -30,6 +33,6 @@ export function hslToRgb(h: number, s: number, l: number): { r: number; g: numbe
   return {
     r: Math.round(Math.max(0, Math.min(255, r * 255))),
     g: Math.round(Math.max(0, Math.min(255, g * 255))),
-    b: Math.round(Math.max(0, Math.min(255, b * 255)))
+    b: Math.round(Math.max(0, Math.min(255, b * 255))),
   };
 }

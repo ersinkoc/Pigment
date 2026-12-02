@@ -1,4 +1,10 @@
-import { ANSI_MODIFIERS, ANSI_FOREGROUND_COLORS, ANSI_FOREGROUND_BRIGHT_COLORS, ANSI_BACKGROUND_COLORS, ANSI_BACKGROUND_BRIGHT_COLORS } from '../constants.js';
+import {
+  ANSI_MODIFIERS,
+  ANSI_FOREGROUND_COLORS,
+  ANSI_FOREGROUND_BRIGHT_COLORS,
+  ANSI_BACKGROUND_COLORS,
+  ANSI_BACKGROUND_BRIGHT_COLORS,
+} from '../constants.js';
 import type { Style } from '../types.js';
 import { StyleError } from '../errors.js';
 import { rgbToAnsi256 } from '../utils/rgb-to-ansi256.js';
@@ -14,7 +20,7 @@ export function generateModifierCode(name: string): Style {
     code: -1,
     open: modifier.open,
     close: modifier.close,
-    type: 'modifier'
+    type: 'modifier',
   };
 }
 
@@ -54,7 +60,7 @@ export function generateColorCode(name: string, background = false): Style {
     open: `\x1b[${code}m`,
     close: `\x1b[${closeCode}m`,
     type: 'color',
-    background
+    background,
   };
 }
 
@@ -72,7 +78,7 @@ export function generateAnsi256Code(code: number, background = false): Style {
     open: `\x1b[${prefix};5;${code}m`,
     close: `\x1b[${closeCode}m`,
     type: 'color',
-    background
+    background,
   };
 }
 
@@ -90,7 +96,7 @@ export function generateRgbCode(r: number, g: number, b: number, background = fa
     open: `\x1b[${prefix};2;${r};${g};${b}m`,
     close: `\x1b[${closeCode}m`,
     type: 'color',
-    background
+    background,
   };
 }
 
@@ -154,7 +160,7 @@ function ansi16Style(name: string, paletteCode: number, background: boolean): St
     open: `\x1b[${code}m`,
     close: `\x1b[${background ? 49 : 39}m`,
     type: 'color',
-    background
+    background,
   };
 }
 
@@ -162,7 +168,11 @@ function ansi16Style(name: string, paletteCode: number, background: boolean): St
  * ANSI 256 style for the given color level: unchanged at level 2+, the closest
  * basic color at level 1.
  */
-export function generateAnsi256CodeForLevel(code: number, background: boolean, level: number | undefined): Style {
+export function generateAnsi256CodeForLevel(
+  code: number,
+  background: boolean,
+  level: number | undefined
+): Style {
   const style = generateAnsi256Code(code, background);
   if (effectiveLevel(level) >= 2) {
     return style;
@@ -174,7 +184,13 @@ export function generateAnsi256CodeForLevel(code: number, background: boolean, l
  * RGB style for the given color level: 24-bit at level 3, the closest ANSI 256
  * color at level 2, the closest basic color at level 1.
  */
-export function generateRgbCodeForLevel(r: number, g: number, b: number, background: boolean, level: number | undefined): Style {
+export function generateRgbCodeForLevel(
+  r: number,
+  g: number,
+  b: number,
+  background: boolean,
+  level: number | undefined
+): Style {
   const style = generateRgbCode(r, g, b, background);
   const effective = effectiveLevel(level);
   if (effective >= 3) {
@@ -191,7 +207,12 @@ export function generateRgbCodeForLevel(r: number, g: number, b: number, backgro
 /**
  * Wrap text in an RGB color for the given level; plain text at level 0.
  */
-export function paintRgb(text: string, rgb: { r: number; g: number; b: number }, background: boolean, level: number | undefined): string {
+export function paintRgb(
+  text: string,
+  rgb: { r: number; g: number; b: number },
+  background: boolean,
+  level: number | undefined
+): string {
   if (level === 0 || text === '') {
     return text;
   }

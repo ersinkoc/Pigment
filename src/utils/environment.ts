@@ -8,7 +8,7 @@ export function getEnvironment(): Platform & { colorSupport: ColorSupport } {
 
   return {
     ...platform,
-    colorSupport
+    colorSupport,
   };
 }
 

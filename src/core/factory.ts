@@ -64,9 +64,9 @@ export function createPigment(options?: PigmentOptions): PigmentInstance {
         hslToRgb,
         rgbToAnsi256,
         detectColorSupport,
-        supportsColor: detectColorSupport
-      }
-    }
+        supportsColor: detectColorSupport,
+      },
+    },
   });
 
   // Register core plugins
@@ -90,7 +90,10 @@ export function createPigment(options?: PigmentOptions): PigmentInstance {
 
   // A new builder on every access: a builder collects styles as it is used, so
   // a shared one would leak styles from one paint() into the next.
-  Object.defineProperty(pigment, 'builder', { get: () => new BuilderPigment(kernel), enumerable: false });
+  Object.defineProperty(pigment, 'builder', {
+    get: () => new BuilderPigment(kernel),
+    enumerable: false,
+  });
   Object.defineProperty(pigment, 'level', { value: level, enumerable: true });
   Object.defineProperty(pigment, 'supportsColor', { value: colorSupport, enumerable: true });
 

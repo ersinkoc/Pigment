@@ -3,10 +3,28 @@
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { createKernel } from '@oxog/plugin';
-import chalk, { createPigment, pigment, red, bold, compose, resetColorSupportCache } from '../../src/index';
+import chalk, {
+  createPigment,
+  pigment,
+  red,
+  bold,
+  compose,
+  resetColorSupportCache,
+} from '../../src/index';
 import { Chalk } from '../../src/core/chalk-default';
-import { ansi256ToAnsi16, generateRgbCodeForLevel, generateAnsi256CodeForLevel, paintRgb } from '../../src/core/ansi';
-import { gradientPlugin, themePlugin, semanticPlugin, boxPlugin, templatePlugin } from '../../src/plugins/index';
+import {
+  ansi256ToAnsi16,
+  generateRgbCodeForLevel,
+  generateAnsi256CodeForLevel,
+  paintRgb,
+} from '../../src/core/ansi';
+import {
+  gradientPlugin,
+  themePlugin,
+  semanticPlugin,
+  boxPlugin,
+  templatePlugin,
+} from '../../src/plugins/index';
 import { PluginError, StyleError, ColorError } from '../../src/errors';
 import { getPluginApi } from '../../src/core/plugin-api';
 import { createProxyPigment } from '../../src/core/proxy';
@@ -37,7 +55,10 @@ afterEach(() => {
 
 describe('color level is respected (1.1.1)', () => {
   it('level 0 and noColor return plain text from every API', () => {
-    for (const p of [createPigment({ level: 0 }), createPigment({ noColor: true, forceColor: true })]) {
+    for (const p of [
+      createPigment({ level: 0 }),
+      createPigment({ noColor: true, forceColor: true }),
+    ]) {
       expect(p.red('x')).toBe('x');
       expect(p.bold.red.bgBlue('x')).toBe('x');
       expect(p.rgb(255, 0, 0)('x')).toBe('x');
@@ -147,11 +168,19 @@ describe('builder (1.1.1)', () => {
 });
 
 describe('optional plugins are usable (1.1.1)', () => {
-  const all = () => [gradientPlugin(), themePlugin({ preset: 'dracula' }), semanticPlugin(), boxPlugin(), templatePlugin()];
+  const all = () => [
+    gradientPlugin(),
+    themePlugin({ preset: 'dracula' }),
+    semanticPlugin(),
+    boxPlugin(),
+    templatePlugin(),
+  ];
 
   it('createPigment({ plugins }) exposes their methods', () => {
     const p = createPigment({ level: 3, plugins: all() });
-    expect(p.gradient('#ff0000', '#0000ff')('ab')).toBe(`${ESC}38;2;255;0;0ma${ESC}39m${ESC}38;2;0;0;255mb${ESC}39m`);
+    expect(p.gradient('#ff0000', '#0000ff')('ab')).toBe(
+      `${ESC}38;2;255;0;0ma${ESC}39m${ESC}38;2;0;0;255mb${ESC}39m`
+    );
     expect(p.gradient('rgb(255, 0, 0)', [0, 0, 255])('a')).toBe(`${ESC}38;2;255;0;0ma${ESC}39m`);
     expect(p.gradient('#000', '#fff')('')).toBe('');
     expect(p.rainbow('ab').startsWith(`${ESC}38;2;255;0;0ma${ESC}39m${ESC}38;2;`)).toBe(true);
@@ -181,10 +210,15 @@ describe('optional plugins are usable (1.1.1)', () => {
     const calls: string[] = [];
     const p = createPigment({
       level: 1,
-      plugins: [{ name: 'a', version: '1.0.0', install() {}, onInit: () => void calls.push('a') }]
+      plugins: [{ name: 'a', version: '1.0.0', install() {}, onInit: () => void calls.push('a') }],
     });
     p.use({ name: 'b', version: '1.0.0', install() {}, onInit: () => void calls.push('b') });
-    p.use({ name: 'c', version: '1.0.0', install() {}, onInit: () => Promise.reject(new Error('isolated')) });
+    p.use({
+      name: 'c',
+      version: '1.0.0',
+      install() {},
+      onInit: () => Promise.reject(new Error('isolated')),
+    });
     p.use({ name: 'd', version: '1.0.0', install() {} });
     await Promise.resolve();
     await Promise.resolve();
@@ -200,7 +234,9 @@ describe('optional plugins are usable (1.1.1)', () => {
     expect(plain.success('ok')).toBe('ok');
     expect(plain.box('x', { bgColor: '#ff0000' })).toBe('┌───┐\n│ x │\n└───┘');
     expect(plain.template`{red a} {bold.blue b}`).toBe('a b');
-    expect(createPigment({ level: 2, plugins: all() }).success('ok')).toBe(`${ESC}38;5;120mok${ESC}39m`);
+    expect(createPigment({ level: 2, plugins: all() }).success('ok')).toBe(
+      `${ESC}38;5;120mok${ESC}39m`
+    );
   });
 
   it('template blocks nest and values are never parsed as blocks', () => {
@@ -223,7 +259,10 @@ describe('optional plugins are usable (1.1.1)', () => {
   });
 
   it('report invalid input', () => {
-    const p = createPigment({ level: 3, plugins: [gradientPlugin(), themePlugin({ custom: { keyword: '#ff0000' } }), boxPlugin()] });
+    const p = createPigment({
+      level: 3,
+      plugins: [gradientPlugin(), themePlugin({ custom: { keyword: '#ff0000' } }), boxPlugin()],
+    });
     expect(() => p.gradient('rgb(nope)', '#fff')).toThrow(ColorError);
     expect(() => p.gradient('#fff', 'rgb(nope)')).toThrow(ColorError);
     expect(p.theme.keyword('k')).toBe(`${ESC}38;2;255;0;0mk${ESC}39m`);
@@ -233,13 +272,20 @@ describe('optional plugins are usable (1.1.1)', () => {
 
   it('work on a plain kernel too (template falls back to a fresh proxy)', () => {
     const kernel = createKernel<PigmentContext, PigmentEvents>({
-      context: { colorSupport: { level: 1, hasBasic: true, has256: false, has16m: false }, level: 1, enabled: true }
+      context: {
+        colorSupport: { level: 1, hasBasic: true, has256: false, has16m: false },
+        level: 1,
+        enabled: true,
+      },
     });
     kernel.use(templatePlugin());
     kernel.use(boxPlugin());
     // The box event handler still returns the drawn box for direct listeners.
     expect(kernel.listPlugins().map((plugin) => plugin.name)).toEqual(['template', 'box']);
-    const template = getPluginApi(kernel, 'template') as (s: TemplateStringsArray, ...v: unknown[]) => string;
+    const template = getPluginApi(kernel, 'template') as (
+      s: TemplateStringsArray,
+      ...v: unknown[]
+    ) => string;
     expect(template`{red x}`).toBe(`${ESC}31mx${ESC}39m`);
 
     // use() on a proxy built directly from a kernel returns a proxy for it

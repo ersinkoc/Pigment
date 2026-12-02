@@ -8,7 +8,7 @@ export const ANSI_MODIFIERS = {
   strikethrough: { open: '\x1b[9m', close: '\x1b[29m' },
   inverse: { open: '\x1b[7m', close: '\x1b[27m' },
   hidden: { open: '\x1b[8m', close: '\x1b[28m' },
-  reset: { open: '\x1b[0m', close: '\x1b[0m' }
+  reset: { open: '\x1b[0m', close: '\x1b[0m' },
 } as const;
 
 export const ANSI_FOREGROUND_COLORS = {
@@ -19,7 +19,7 @@ export const ANSI_FOREGROUND_COLORS = {
   blue: 34,
   magenta: 35,
   cyan: 36,
-  white: 37
+  white: 37,
 } as const;
 
 export const ANSI_FOREGROUND_BRIGHT_COLORS = {
@@ -30,7 +30,7 @@ export const ANSI_FOREGROUND_BRIGHT_COLORS = {
   blueBright: 94,
   magentaBright: 95,
   cyanBright: 96,
-  whiteBright: 97
+  whiteBright: 97,
 } as const;
 
 export const ANSI_BACKGROUND_COLORS = {
@@ -41,7 +41,7 @@ export const ANSI_BACKGROUND_COLORS = {
   bgBlue: 44,
   bgMagenta: 45,
   bgCyan: 46,
-  bgWhite: 47
+  bgWhite: 47,
 } as const;
 
 export const ANSI_BACKGROUND_BRIGHT_COLORS = {
@@ -52,7 +52,7 @@ export const ANSI_BACKGROUND_BRIGHT_COLORS = {
   bgBlueBright: 104,
   bgMagentaBright: 105,
   bgCyanBright: 106,
-  bgWhiteBright: 107
+  bgWhiteBright: 107,
 } as const;
 
 export const ANSI_RESET = '\x1b[0m';
@@ -66,7 +66,7 @@ export const THEME_PRESETS: Record<ThemePreset, ThemePresetColors> = {
     error: '#ff5555',
     success: '#50fa7b',
     warning: '#ffb86c',
-    info: '#8be9fd'
+    info: '#8be9fd',
   },
   dracula: {
     keyword: '#ff79c6',
@@ -76,7 +76,7 @@ export const THEME_PRESETS: Record<ThemePreset, ThemePresetColors> = {
     error: '#ff5555',
     success: '#50fa7b',
     warning: '#ffb86c',
-    info: '#8be9fd'
+    info: '#8be9fd',
   },
   nord: {
     keyword: '#81a1c1',
@@ -86,7 +86,7 @@ export const THEME_PRESETS: Record<ThemePreset, ThemePresetColors> = {
     error: '#bf616a',
     success: '#a3be8c',
     warning: '#ebcb8b',
-    info: '#88c0d0'
+    info: '#88c0d0',
   },
   github: {
     keyword: '#ff7b72',
@@ -96,7 +96,7 @@ export const THEME_PRESETS: Record<ThemePreset, ThemePresetColors> = {
     error: '#f85149',
     success: '#3fb950',
     warning: '#d29922',
-    info: '#58a6ff'
+    info: '#58a6ff',
   },
   vscode: {
     keyword: '#569cd6',
@@ -106,7 +106,7 @@ export const THEME_PRESETS: Record<ThemePreset, ThemePresetColors> = {
     error: '#f14c4c',
     success: '#4ec9b0',
     warning: '#dcdcaa',
-    info: '#9cdcfe'
+    info: '#9cdcfe',
   },
   'tokyo-night': {
     keyword: '#bb9af7',
@@ -116,7 +116,7 @@ export const THEME_PRESETS: Record<ThemePreset, ThemePresetColors> = {
     error: '#f7768e',
     success: '#73daca',
     warning: '#e0af68',
-    info: '#7dcfff'
+    info: '#7dcfff',
   },
   catppuccin: {
     keyword: '#cba6f7',
@@ -126,7 +126,7 @@ export const THEME_PRESETS: Record<ThemePreset, ThemePresetColors> = {
     error: '#f38ba8',
     success: '#a6e3a1',
     warning: '#f9e2af',
-    info: '#89b4fa'
+    info: '#89b4fa',
   },
   'one-dark': {
     keyword: '#c678dd',
@@ -136,7 +136,7 @@ export const THEME_PRESETS: Record<ThemePreset, ThemePresetColors> = {
     error: '#e06c75',
     success: '#98c379',
     warning: '#e5c07b',
-    info: '#61afef'
+    info: '#61afef',
   },
   solarized: {
     keyword: '#859900',
@@ -146,8 +146,8 @@ export const THEME_PRESETS: Record<ThemePreset, ThemePresetColors> = {
     error: '#dc322f',
     success: '#859900',
     warning: '#b58900',
-    info: '#268bd2'
-  }
+    info: '#268bd2',
+  },
 } as const;
 
 export const BOX_BORDERS: Record<string, BoxChars> = {
@@ -155,7 +155,7 @@ export const BOX_BORDERS: Record<string, BoxChars> = {
   double: { tl: '╔', tr: '╗', bl: '╚', br: '╝', h: '═', v: '║' },
   rounded: { tl: '╭', tr: '╮', bl: '╰', br: '╯', h: '─', v: '│' },
   bold: { tl: '┏', tr: '┓', bl: '┗', br: '┛', h: '━', v: '┃' },
-  classic: { tl: '+', tr: '+', bl: '+', br: '+', h: '-', v: '|' }
+  classic: { tl: '+', tr: '+', bl: '+', br: '+', h: '-', v: '|' },
 } as const;
 
 export const MODIFIER_NAMES = [
@@ -166,7 +166,7 @@ export const MODIFIER_NAMES = [
   'strikethrough',
   'inverse',
   'hidden',
-  'reset'
+  'reset',
 ] as const;
 
 export const COLOR_NAMES = [
@@ -187,7 +187,7 @@ export const COLOR_NAMES = [
   'cyanBright',
   'whiteBright',
   'gray',
-  'grey'
+  'grey',
 ] as const;
 
 export const BACKGROUND_COLOR_NAMES = [
@@ -208,7 +208,7 @@ export const BACKGROUND_COLOR_NAMES = [
   'bgCyanBright',
   'bgWhiteBright',
   'bgGray',
-  'bgGrey'
+  'bgGrey',
 ] as const;
 
 export const EXTENDED_COLOR_METHODS = [
@@ -219,5 +219,5 @@ export const EXTENDED_COLOR_METHODS = [
   'hex',
   'bgHex',
   'hsl',
-  'bgHsl'
+  'bgHsl',
 ] as const;

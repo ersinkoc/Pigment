@@ -1,5 +1,10 @@
 import type { Plugin, PigmentContext, PigmentKernel } from '../../types.js';
-import { ANSI_FOREGROUND_COLORS, ANSI_FOREGROUND_BRIGHT_COLORS, ANSI_BACKGROUND_COLORS, ANSI_BACKGROUND_BRIGHT_COLORS } from '../../constants.js';
+import {
+  ANSI_FOREGROUND_COLORS,
+  ANSI_FOREGROUND_BRIGHT_COLORS,
+  ANSI_BACKGROUND_COLORS,
+  ANSI_BACKGROUND_BRIGHT_COLORS,
+} from '../../constants.js';
 
 /**
  * Core plugin that provides 16 base ANSI colors + bright variants.
@@ -25,9 +30,9 @@ export function baseColorsPlugin(): Plugin<PigmentContext> {
         colors: {
           foreground: foregroundColors,
           background: backgroundColors,
-          all: { ...foregroundColors, ...backgroundColors }
-        }
+          all: { ...foregroundColors, ...backgroundColors },
+        },
       });
-    }
+    },
   };
 }

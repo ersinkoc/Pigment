@@ -20,7 +20,10 @@ interface Registry {
 // and CommonJS builds side by side.
 const REGISTRY_KEY = Symbol.for('@oxog/pigment.plugin-api');
 const globalRegistry = globalThis as typeof globalThis & { [REGISTRY_KEY]?: Registry };
-const registry: Registry = (globalRegistry[REGISTRY_KEY] ??= { apis: new WeakMap(), roots: new WeakMap() });
+const registry: Registry = (globalRegistry[REGISTRY_KEY] ??= {
+  apis: new WeakMap(),
+  roots: new WeakMap(),
+});
 const { apis, roots } = registry;
 
 /** Which plugin provides each instance method. */
@@ -34,7 +37,7 @@ export const PLUGIN_API_PROVIDERS = {
   info: 'semanticPlugin',
   debug: 'semanticPlugin',
   box: 'boxPlugin',
-  template: 'templatePlugin'
+  template: 'templatePlugin',
 } as const satisfies Readonly<Record<string, string>>;
 
 /** A method name that an optional plugin adds to an instance. */
@@ -87,7 +90,7 @@ export function missingPluginApi(name: PluginApiName): unknown {
       error: fail,
       success: fail,
       warning: fail,
-      info: fail
+      info: fail,
     };
   }
 

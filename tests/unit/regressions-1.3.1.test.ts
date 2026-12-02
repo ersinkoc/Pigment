@@ -26,10 +26,12 @@ describe('gradient and rainbow keep graphemes whole', () => {
       getContext: () => ({ level: 3 }),
       on: (event: string, handler: (data: unknown) => string) => {
         handlers.set(event, handler);
-      }
+      },
     } as unknown as PigmentKernel;
     gradientPlugin().install(kernel);
-    expect(pieces(handlers.get('style:gradient')!({ start: '#ff0000', end: '#0000ff', text: 'a😀' }))).toEqual(['a', '😀']);
+    expect(
+      pieces(handlers.get('style:gradient')!({ start: '#ff0000', end: '#0000ff', text: 'a😀' }))
+    ).toEqual(['a', '😀']);
     expect(pieces(handlers.get('style:rainbow')!({ text: '😀👍🏽' }))).toEqual(['😀', '👍🏽']);
   });
 
@@ -50,7 +52,9 @@ describe('chained styles that share a close code', () => {
     const expected = `${ESC}31m${ESC}34ma${ESC}32mb${ESC}39m${ESC}31m${ESC}34mc${ESC}39m${ESC}39m`;
     expect(p.red.blue(nested)).toBe(expected);
     expect(p.builder.red().blue().paint(nested)).toBe(expected);
-    expect(reopenNested('ab', [{ name: 'x', code: 0, type: 'color', open: 'X', close: '' }])).toBe('ab');
+    expect(reopenNested('ab', [{ name: 'x', code: 0, type: 'color', open: 'X', close: '' }])).toBe(
+      'ab'
+    );
   });
 });
 

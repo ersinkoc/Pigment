@@ -5,7 +5,7 @@ import { pigmentPlugin } from '../../../src/plugins/ecosystem/pigment-plugin';
 describe('Ecosystem Plugin - pigmentPlugin', () => {
   const createTestKernel = <T = unknown>() => {
     return createKernel<T, Record<string, unknown>>({
-      context: {} as T
+      context: {} as T,
     });
   };
 
@@ -126,7 +126,9 @@ describe('Ecosystem Plugin - pigmentPlugin', () => {
       kernel.use(pigmentPlugin());
       await kernel.init();
 
-      expect(() => kernel.emit('ecosystem:style', { text: 'Success!', type: 'success' })).not.toThrow();
+      expect(() =>
+        kernel.emit('ecosystem:style', { text: 'Success!', type: 'success' })
+      ).not.toThrow();
     });
 
     it('should not throw when applying warning type color', async () => {
@@ -134,7 +136,9 @@ describe('Ecosystem Plugin - pigmentPlugin', () => {
       kernel.use(pigmentPlugin());
       await kernel.init();
 
-      expect(() => kernel.emit('ecosystem:style', { text: 'Warning!', type: 'warning' })).not.toThrow();
+      expect(() =>
+        kernel.emit('ecosystem:style', { text: 'Warning!', type: 'warning' })
+      ).not.toThrow();
     });
 
     it('should not throw when applying info type color', async () => {
@@ -160,7 +164,9 @@ describe('Ecosystem Plugin - pigmentPlugin', () => {
       kernel.use(pigmentPlugin());
       await kernel.init();
 
-      expect(() => kernel.emit('ecosystem:format', { message: 'test', level: 'info' })).not.toThrow();
+      expect(() =>
+        kernel.emit('ecosystem:format', { message: 'test', level: 'info' })
+      ).not.toThrow();
     });
 
     it('should handle format with error level', async () => {
@@ -168,7 +174,9 @@ describe('Ecosystem Plugin - pigmentPlugin', () => {
       kernel.use(pigmentPlugin());
       await kernel.init();
 
-      expect(() => kernel.emit('ecosystem:format', { message: 'Error', level: 'error' })).not.toThrow();
+      expect(() =>
+        kernel.emit('ecosystem:format', { message: 'Error', level: 'error' })
+      ).not.toThrow();
     });
 
     it('should handle format with success level', async () => {
@@ -176,7 +184,9 @@ describe('Ecosystem Plugin - pigmentPlugin', () => {
       kernel.use(pigmentPlugin());
       await kernel.init();
 
-      expect(() => kernel.emit('ecosystem:format', { message: 'Success', level: 'success' })).not.toThrow();
+      expect(() =>
+        kernel.emit('ecosystem:format', { message: 'Success', level: 'success' })
+      ).not.toThrow();
     });
 
     it('should handle format with warning level', async () => {
@@ -184,7 +194,9 @@ describe('Ecosystem Plugin - pigmentPlugin', () => {
       kernel.use(pigmentPlugin());
       await kernel.init();
 
-      expect(() => kernel.emit('ecosystem:format', { message: 'Warning', level: 'warning' })).not.toThrow();
+      expect(() =>
+        kernel.emit('ecosystem:format', { message: 'Warning', level: 'warning' })
+      ).not.toThrow();
     });
   });
 
@@ -213,7 +225,17 @@ describe('Ecosystem Plugin - pigmentPlugin', () => {
   });
 
   describe('Theme presets', () => {
-    const presets = ['monokai', 'dracula', 'nord', 'github', 'vscode', 'tokyo-night', 'catppuccin', 'one-dark', 'solarized'] as const;
+    const presets = [
+      'monokai',
+      'dracula',
+      'nord',
+      'github',
+      'vscode',
+      'tokyo-night',
+      'catppuccin',
+      'one-dark',
+      'solarized',
+    ] as const;
 
     for (const preset of presets) {
       it(`should support ${preset} theme`, async () => {
@@ -234,11 +256,13 @@ describe('Ecosystem Plugin - pigmentPlugin', () => {
       kernel.use(pigmentPlugin({ theme: 'monokai' }));
       await kernel.init();
 
-      expect(() => kernel.emit('ecosystem:style', {
-        text: 'test',
-        type: 'error',
-        preset: 'dracula'
-      })).not.toThrow();
+      expect(() =>
+        kernel.emit('ecosystem:style', {
+          text: 'test',
+          type: 'error',
+          preset: 'dracula',
+        })
+      ).not.toThrow();
     });
 
     it('should fallback to default theme when preset override is unknown', async () => {
@@ -246,11 +270,13 @@ describe('Ecosystem Plugin - pigmentPlugin', () => {
       kernel.use(pigmentPlugin({ theme: 'monokai' }));
       await kernel.init();
 
-      expect(() => kernel.emit('ecosystem:style', {
-        text: 'test',
-        type: 'error',
-        preset: 'unknown-preset'
-      })).not.toThrow();
+      expect(() =>
+        kernel.emit('ecosystem:style', {
+          text: 'test',
+          type: 'error',
+          preset: 'unknown-preset',
+        })
+      ).not.toThrow();
     });
 
     it('should handle ecosystem:style without type', async () => {
@@ -268,10 +294,12 @@ describe('Ecosystem Plugin - pigmentPlugin', () => {
       kernel.use(pigmentPlugin());
       await kernel.init();
 
-      expect(() => kernel.emit('ecosystem:format', {
-        message: 'test',
-        level: 'unknown-level'
-      })).not.toThrow();
+      expect(() =>
+        kernel.emit('ecosystem:format', {
+          message: 'test',
+          level: 'unknown-level',
+        })
+      ).not.toThrow();
     });
 
     it('should handle format without level (default to info)', async () => {
@@ -300,7 +328,9 @@ describe('Ecosystem Plugin - pigmentPlugin', () => {
       await kernel.init();
 
       // This exercises the format handler with different levels
-      expect(() => kernel.emit('ecosystem:format', { message: 'test', level: 'error' })).not.toThrow();
+      expect(() =>
+        kernel.emit('ecosystem:format', { message: 'test', level: 'error' })
+      ).not.toThrow();
     });
   });
 });

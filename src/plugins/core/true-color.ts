@@ -25,12 +25,17 @@ export function trueColorPlugin(): Plugin<PigmentContext> {
       k.updateContext({
         trueColor: {
           enabled: true,
-          supports16m: ctx.colorSupport?.has16m ?? false
-        }
+          supports16m: ctx.colorSupport?.has16m ?? false,
+        },
       } as Partial<PigmentContext>);
 
       k.on('color:rgb', (data) => {
-        const { r, g, b, background } = data as { r: number; g: number; b: number; background: boolean };
+        const { r, g, b, background } = data as {
+          r: number;
+          g: number;
+          b: number;
+          background: boolean;
+        };
 
         if (r < 0 || r > 255 || g < 0 || g > 255 || b < 0 || b > 255) {
           throw new ColorError(`RGB values must be between 0 and 255, got (${r}, ${g}, ${b})`);
@@ -45,7 +50,7 @@ export function trueColorPlugin(): Plugin<PigmentContext> {
           open: `\x1b[${prefix};2;${r};${g};${b}m`,
           close: `\x1b[${closeCode}m`,
           type: 'color' as const,
-          background
+          background,
         };
       });
 
@@ -62,7 +67,12 @@ export function trueColorPlugin(): Plugin<PigmentContext> {
       });
 
       k.on('color:hsl', (data) => {
-        const { h, s, l, background } = data as { h: number; s: number; l: number; background: boolean };
+        const { h, s, l, background } = data as {
+          h: number;
+          s: number;
+          l: number;
+          background: boolean;
+        };
 
         if (!utils?.hslToRgb) {
           throw new Error('hslToRgb utility not available');
@@ -71,6 +81,6 @@ export function trueColorPlugin(): Plugin<PigmentContext> {
         const rgb = utils.hslToRgb(h, s, l);
         k.emit('color:rgb', { ...rgb, background });
       });
-    }
+    },
   };
 }

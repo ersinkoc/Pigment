@@ -37,8 +37,8 @@ export function environmentPlugin(): Plugin<PigmentContext> {
           // NO_COLOR only counts when non-empty (no-color.org)
           noColor: Boolean(process.env.NO_COLOR),
           forceColor: process.env.FORCE_COLOR !== undefined,
-          term: process.env.TERM ?? ''
-        }
+          term: process.env.TERM ?? '',
+        },
         // Don't overwrite colorSupport - it was already set in factory with the correct level
       });
 
@@ -64,7 +64,11 @@ export function environmentPlugin(): Plugin<PigmentContext> {
       });
 
       k.on('environment:override', (data) => {
-        const { level, noColor, forceColor } = data as { level?: 0 | 1 | 2 | 3; noColor?: boolean; forceColor?: boolean };
+        const { level, noColor, forceColor } = data as {
+          level?: 0 | 1 | 2 | 3;
+          noColor?: boolean;
+          forceColor?: boolean;
+        };
 
         if (noColor !== undefined) {
           process.env.NO_COLOR = noColor ? '1' : '';
@@ -77,6 +81,6 @@ export function environmentPlugin(): Plugin<PigmentContext> {
         const newColorSupport = detectColorSupport(level);
         k.updateContext({ colorSupport: newColorSupport });
       });
-    }
+    },
   };
 }

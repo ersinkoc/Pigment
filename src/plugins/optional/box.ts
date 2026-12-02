@@ -43,8 +43,8 @@ export function boxPlugin(options?: BoxPluginOptions): Plugin<PigmentContext> {
           border,
           padding,
           enabled: true,
-          borders: BOX_BORDERS
-        }
+          borders: BOX_BORDERS,
+        },
       } as Partial<PigmentContext>);
 
       const draw = (text: string, opts: BoxOptions = {}): string => {
@@ -78,13 +78,15 @@ export function boxPlugin(options?: BoxPluginOptions): Plugin<PigmentContext> {
       };
 
       // Instance method: pigment.box(text, { border, padding, bgColor })
-      registerPluginApi(kernel, 'box', (text: string, opts?: BoxOptions) => draw(String(text), opts));
+      registerPluginApi(kernel, 'box', (text: string, opts?: BoxOptions) =>
+        draw(String(text), opts)
+      );
 
       k.on('style:box', (data) => {
         const { text, ...opts } = data as { text: string } & BoxOptions;
         return draw(text, opts);
       });
-    }
+    },
   };
 }
 
@@ -94,7 +96,8 @@ const ANSI_SGR = /\x1b\[[0-9;]*m/g;
 // Zero-width: combining marks, variation selectors, zero-width joiner/space.
 const ZERO_WIDTH = /^(?:\p{Mn}|\p{Me}|\p{Variation_Selector}|[\u200b-\u200f])$/u;
 // Double-width: emoji presentation and East Asian wide/fullwidth ranges.
-const WIDE = /^(?:\p{Emoji_Presentation}|[\u1100-\u115f\u2e80-\u303e\u3041-\u33ff\u3400-\u4dbf\u4e00-\u9fff\ua000-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6]|[\u{20000}-\u{3fffd}])$/u;
+const WIDE =
+  /^(?:\p{Emoji_Presentation}|[\u1100-\u115f\u2e80-\u303e\u3041-\u33ff\u3400-\u4dbf\u4e00-\u9fff\ua000-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6]|[\u{20000}-\u{3fffd}])$/u;
 
 /** Terminal columns a line occupies, measured per grapheme (👨‍👩‍👧, 🇹🇷 and 👍🏽 are 2). */
 function displayWidth(line: string): number {

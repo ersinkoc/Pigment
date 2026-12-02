@@ -22,9 +22,9 @@ describe('createProxyPigment', () => {
           hslToRgb,
           rgbToAnsi256,
           detectColorSupport,
-          supportsColor: detectColorSupport
-        }
-      }
+          supportsColor: detectColorSupport,
+        },
+      },
     });
     await kernel.init();
   });
@@ -482,9 +482,9 @@ describe('createProxyPigment', () => {
             hslToRgb,
             rgbToAnsi256,
             detectColorSupport,
-            supportsColor: detectColorSupport
-          }
-        }
+            supportsColor: detectColorSupport,
+          },
+        },
       });
       await noColorKernel.init();
       const pigment = createProxyPigment(noColorKernel);
@@ -522,8 +522,8 @@ describe('createProxyPigment', () => {
           level: 3,
           enabled: true,
           styles: new Map(),
-          utils: undefined
-        }
+          utils: undefined,
+        },
       });
       await noUtilsKernel.init();
       const pigment = createProxyPigment(noUtilsKernel);
@@ -542,9 +542,9 @@ describe('createProxyPigment', () => {
             hslToRgb: undefined as any,
             rgbToAnsi256,
             detectColorSupport,
-            supportsColor: detectColorSupport
-          }
-        }
+            supportsColor: detectColorSupport,
+          },
+        },
       });
       await noHslKernel.init();
       const pigment = createProxyPigment(noHslKernel);
@@ -555,7 +555,7 @@ describe('createProxyPigment', () => {
   describe('With pre-applied styles', () => {
     it('should create proxy with initial styles', () => {
       const initialStyles = [
-        { name: 'bold', code: -1, open: '\x1b[1m', close: '\x1b[22m', type: 'modifier' as const }
+        { name: 'bold', code: -1, open: '\x1b[1m', close: '\x1b[22m', type: 'modifier' as const },
       ];
       const pigment = createProxyPigment(kernel, initialStyles);
       const result = pigment('test');
@@ -566,7 +566,7 @@ describe('createProxyPigment', () => {
 
     it('should combine initial styles with chained styles', () => {
       const initialStyles = [
-        { name: 'bold', code: -1, open: '\x1b[1m', close: '\x1b[22m', type: 'modifier' as const }
+        { name: 'bold', code: -1, open: '\x1b[1m', close: '\x1b[22m', type: 'modifier' as const },
       ];
       const pigment = createProxyPigment(kernel, initialStyles);
       const result = pigment.red('test');

@@ -26,9 +26,9 @@ describe('Core Plugins', () => {
           hslToRgb,
           rgbToAnsi256,
           detectColorSupport,
-          supportsColor: detectColorSupport
-        }
-      }
+          supportsColor: detectColorSupport,
+        },
+      },
     });
   };
 
@@ -181,9 +181,9 @@ describe('Core Plugins', () => {
             hslToRgb,
             rgbToAnsi256,
             detectColorSupport,
-            supportsColor: detectColorSupport
-          }
-        }
+            supportsColor: detectColorSupport,
+          },
+        },
       });
       kernel.use(ansi256Plugin());
       await kernel.init();
@@ -257,9 +257,9 @@ describe('Core Plugins', () => {
             hslToRgb,
             rgbToAnsi256,
             detectColorSupport,
-            supportsColor: detectColorSupport
-          }
-        }
+            supportsColor: detectColorSupport,
+          },
+        },
       });
       kernel.use(trueColorPlugin());
       await kernel.init();
@@ -273,7 +273,9 @@ describe('Core Plugins', () => {
       kernel.use(trueColorPlugin());
       await kernel.init();
 
-      expect(() => kernel.emit('color:rgb', { r: 255, g: 0, b: 0, background: false })).not.toThrow();
+      expect(() =>
+        kernel.emit('color:rgb', { r: 255, g: 0, b: 0, background: false })
+      ).not.toThrow();
     });
 
     it('should register color:hex event handler', async () => {
@@ -289,7 +291,9 @@ describe('Core Plugins', () => {
       kernel.use(trueColorPlugin());
       await kernel.init();
 
-      expect(() => kernel.emit('color:hsl', { h: 0, s: 100, l: 50, background: false })).not.toThrow();
+      expect(() =>
+        kernel.emit('color:hsl', { h: 0, s: 100, l: 50, background: false })
+      ).not.toThrow();
     });
   });
 
@@ -315,11 +319,13 @@ describe('Core Plugins', () => {
       kernel.use(nestingPlugin());
       await kernel.init();
 
-      expect(() => kernel.emit('style:nest', {
-        innerText: 'test',
-        outerStyles: ['\x1b[31m', '\x1b[1m'],
-        _innerStyles: []
-      })).not.toThrow();
+      expect(() =>
+        kernel.emit('style:nest', {
+          innerText: 'test',
+          outerStyles: ['\x1b[31m', '\x1b[1m'],
+          _innerStyles: [],
+        })
+      ).not.toThrow();
     });
   });
 
@@ -399,7 +405,9 @@ describe('Core Plugins', () => {
       kernel.use(environmentPlugin());
       await kernel.init();
 
-      expect(() => kernel.emit('environment:override', { forceColor: true, level: 3 })).not.toThrow();
+      expect(() =>
+        kernel.emit('environment:override', { forceColor: true, level: 3 })
+      ).not.toThrow();
     });
 
     it('should handle environment:check in CI', async () => {
@@ -530,10 +538,10 @@ describe('Core Plugins', () => {
             hslToRgb,
             rgbToAnsi256,
             detectColorSupport,
-            supportsColor: detectColorSupport
-          }
+            supportsColor: detectColorSupport,
+          },
           // Note: colorSupport is intentionally NOT set here
-        } as any
+        } as any,
       });
 
       kernel.use(environmentPlugin());
@@ -558,9 +566,9 @@ describe('Core Plugins', () => {
             hslToRgb,
             rgbToAnsi256,
             detectColorSupport,
-            supportsColor: detectColorSupport
-          }
-        }
+            supportsColor: detectColorSupport,
+          },
+        },
       });
       kernel.use(ansi256Plugin());
       await kernel.init();
@@ -582,9 +590,9 @@ describe('Core Plugins', () => {
             hslToRgb,
             rgbToAnsi256,
             detectColorSupport,
-            supportsColor: detectColorSupport
-          }
-        }
+            supportsColor: detectColorSupport,
+          },
+        },
       });
       kernel.use(ansi256Plugin());
       await kernel.init();
@@ -612,7 +620,8 @@ describe('Core Plugins', () => {
 
       // Re-import after clearing CI to get fresh isCI() result (false)
       const { createKernel: createFreshKernel } = await import('@oxog/plugin');
-      const { environmentPlugin: envPlugin } = await import('../../../src/plugins/core/environment');
+      const { environmentPlugin: envPlugin } =
+        await import('../../../src/plugins/core/environment');
       const { hexToRgb: hexFn } = await import('../../../src/utils/hex-to-rgb');
       const { hslToRgb: hslFn } = await import('../../../src/utils/hsl-to-rgb');
       const { rgbToAnsi256: ansi256Fn } = await import('../../../src/utils/rgb-to-ansi256');
@@ -629,9 +638,9 @@ describe('Core Plugins', () => {
             hslToRgb: hslFn,
             rgbToAnsi256: ansi256Fn,
             detectColorSupport: detectFn,
-            supportsColor: detectFn
-          }
-        }
+            supportsColor: detectFn,
+          },
+        },
       });
       kernel.use(envPlugin());
       await kernel.init();
@@ -649,7 +658,8 @@ describe('Core Plugins', () => {
 
       // Re-import after setting CI=true to get fresh isCI() result
       const { createKernel: createFreshKernel } = await import('@oxog/plugin');
-      const { environmentPlugin: envPlugin } = await import('../../../src/plugins/core/environment');
+      const { environmentPlugin: envPlugin } =
+        await import('../../../src/plugins/core/environment');
       const { hexToRgb: hexFn } = await import('../../../src/utils/hex-to-rgb');
       const { hslToRgb: hslFn } = await import('../../../src/utils/hsl-to-rgb');
       const { rgbToAnsi256: ansi256Fn } = await import('../../../src/utils/rgb-to-ansi256');
@@ -666,9 +676,9 @@ describe('Core Plugins', () => {
             hslToRgb: hslFn,
             rgbToAnsi256: ansi256Fn,
             detectColorSupport: detectFn,
-            supportsColor: detectFn
-          }
-        }
+            supportsColor: detectFn,
+          },
+        },
       });
       kernel.use(envPlugin());
       await kernel.init();
@@ -691,9 +701,9 @@ describe('Core Plugins', () => {
             hslToRgb,
             rgbToAnsi256,
             detectColorSupport,
-            supportsColor: detectColorSupport
-          }
-        }
+            supportsColor: detectColorSupport,
+          },
+        },
       });
       kernel.use(trueColorPlugin());
       await kernel.init();
@@ -715,9 +725,9 @@ describe('Core Plugins', () => {
             hslToRgb,
             rgbToAnsi256,
             detectColorSupport,
-            supportsColor: detectColorSupport
-          }
-        }
+            supportsColor: detectColorSupport,
+          },
+        },
       });
       kernel.use(trueColorPlugin());
       await kernel.init();
@@ -734,8 +744,8 @@ describe('Core Plugins', () => {
           level: 3,
           enabled: true,
           styles: new Map(),
-          utils: undefined
-        }
+          utils: undefined,
+        },
       });
       kernelNoUtils.use(trueColorPlugin());
       await kernelNoUtils.init();
@@ -759,9 +769,9 @@ describe('Core Plugins', () => {
             hslToRgb: undefined as any,
             rgbToAnsi256,
             detectColorSupport,
-            supportsColor: detectColorSupport
-          }
-        }
+            supportsColor: detectColorSupport,
+          },
+        },
       });
       kernelNoHsl.use(trueColorPlugin());
       await kernelNoHsl.init();
@@ -807,7 +817,9 @@ describe('Core Plugins', () => {
       kernel.use(trueColorPlugin());
       await kernel.init();
 
-      expect(() => kernel.emit('color:rgb', { r: 255, g: 0, b: 0, background: true })).not.toThrow();
+      expect(() =>
+        kernel.emit('color:rgb', { r: 255, g: 0, b: 0, background: true })
+      ).not.toThrow();
     });
 
     it('should handle background color:hex event', async () => {
@@ -823,7 +835,9 @@ describe('Core Plugins', () => {
       kernel.use(trueColorPlugin());
       await kernel.init();
 
-      expect(() => kernel.emit('color:hsl', { h: 0, s: 100, l: 50, background: true })).not.toThrow();
+      expect(() =>
+        kernel.emit('color:hsl', { h: 0, s: 100, l: 50, background: true })
+      ).not.toThrow();
     });
   });
 });

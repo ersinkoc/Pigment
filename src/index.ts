@@ -46,7 +46,7 @@ import {
   bgWhiteBright,
   bgGray,
   bgGrey,
-  compose
+  compose,
 } from './core/composer.js';
 import type {
   PigmentOptions,
@@ -76,21 +76,18 @@ import type {
   PigmentPluginApi,
   ColorInput,
   ThemeColorType,
-  BoxOptions
+  BoxOptions,
 } from './types.js';
 
 // Re-export from @oxog packages
 export { createKernel } from '@oxog/plugin';
 export type { MaybePromise, Unsubscribe } from '@oxog/types';
-import { detectColorSupport, supportsColor, resetColorSupportCache } from './utils/color-support.js';
 import {
-  detectPlatform,
-  isNode,
-  isBrowser,
-  isWindows,
-  isCI,
-  hasTTY
-} from './utils/platform.js';
+  detectColorSupport,
+  supportsColor,
+  resetColorSupportCache,
+} from './utils/color-support.js';
+import { detectPlatform, isNode, isBrowser, isWindows, isCI, hasTTY } from './utils/platform.js';
 import { hexToRgb, validateHex } from './utils/hex-to-rgb.js';
 import { hslToRgb } from './utils/hsl-to-rgb.js';
 import { rgbToAnsi256 } from './utils/rgb-to-ansi256.js';
@@ -141,7 +138,7 @@ Object.assign(pigment, {
   bgCyanBright,
   bgWhiteBright,
   bgGray,
-  bgGrey
+  bgGrey,
 });
 
 export { pigment, createPigmentInternal as createPigment, BuilderPigment };
@@ -191,7 +188,7 @@ export {
   bgWhiteBright,
   bgGray,
   bgGrey,
-  compose
+  compose,
 };
 
 export { plugins };
@@ -209,7 +206,7 @@ export {
   hexToRgb,
   validateHex,
   hslToRgb,
-  rgbToAnsi256
+  rgbToAnsi256,
 };
 
 export type {
@@ -240,7 +237,7 @@ export type {
   PigmentPluginApi,
   ColorInput,
   ThemeColorType,
-  BoxOptions
+  BoxOptions,
 };
 
 export default chalk;

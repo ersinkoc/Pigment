@@ -5,7 +5,7 @@ import {
   ColorError,
   EnvironmentError,
   KernelError,
-  StyleError
+  StyleError,
 } from '../../src/errors';
 
 describe('Error Classes', () => {
@@ -177,7 +177,7 @@ describe('Error Classes', () => {
         new ColorError('').code,
         new EnvironmentError('').code,
         new KernelError('').code,
-        new StyleError('').code
+        new StyleError('').code,
       ]);
       // CUSTOM + 5 specific error codes = 6 unique codes
       expect(codes.size).toBe(6);
@@ -209,7 +209,7 @@ describe('Error Classes', () => {
         new ColorError('test'),
         new EnvironmentError('test'),
         new KernelError('test'),
-        new StyleError('test')
+        new StyleError('test'),
       ];
 
       for (const error of errors) {

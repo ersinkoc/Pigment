@@ -89,7 +89,7 @@ describe('createPigment', () => {
       const customPlugin = {
         name: 'custom-plugin',
         version: '1.0.0',
-        install: vi.fn()
+        install: vi.fn(),
       };
       const pigment = createPigment({ plugins: [customPlugin] });
       expect(pigment).toBeDefined();
@@ -206,7 +206,7 @@ describe('createPigment', () => {
         version: '1.0.0',
         install: () => {
           throw new Error('Plugin error');
-        }
+        },
       };
       // createPigment throws when a plugin install fails
       expect(() => createPigment({ plugins: [errorPlugin] })).toThrow('Plugin error');

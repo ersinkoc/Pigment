@@ -4,7 +4,10 @@ export function hexToRgb(hex: string): { r: number; g: number; b: number } {
   const hexString = hex.trim().replace(/^#/, '');
 
   if (hexString.length === 3) {
-    const expanded = hexString.split('').map((c) => c + c).join('');
+    const expanded = hexString
+      .split('')
+      .map((c) => c + c)
+      .join('');
     return parseExpandedHex(expanded);
   }
 

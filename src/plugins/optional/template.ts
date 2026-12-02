@@ -16,12 +16,17 @@ const TOKEN = /\uE000(\d+)\uE001/g;
  * styled with the instance (blocks may nest); interpolated values are inserted
  * as-is and never parsed as blocks.
  */
-export function renderTemplate(root: Pigment, strings: TemplateStringsArray, values: unknown[]): string {
+export function renderTemplate(
+  root: Pigment,
+  strings: TemplateStringsArray,
+  values: unknown[]
+): string {
   const parts: string[] = values.map((value) => String(value));
   const token = (index: number): string => `\uE000${index}\uE001`;
   // A token in the literal text itself (U+E000…U+E001 typed by the caller) can
   // point past `parts`; String() keeps replace()'s coercion of that to "undefined".
-  const restore = (text: string): string => text.replace(TOKEN, (_match, index: string) => String(parts[Number(index)]));
+  const restore = (text: string): string =>
+    text.replace(TOKEN, (_match, index: string) => String(parts[Number(index)]));
 
   let source = '';
   for (let i = 0; i < strings.length; i++) {
@@ -77,8 +82,8 @@ export function templatePlugin(): Plugin<PigmentContext> {
 
       k.updateContext({
         template: {
-          enabled: true
-        }
+          enabled: true,
+        },
       } as Partial<PigmentContext>);
 
       // Instance method: pigment.template`{red text} ...`
@@ -113,7 +118,7 @@ export function templatePlugin(): Plugin<PigmentContext> {
 
         return result;
       });
-    }
+    },
   };
 }
 

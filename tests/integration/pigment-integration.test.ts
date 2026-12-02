@@ -65,7 +65,7 @@ describe('Pigment Integration Tests', () => {
     it('should work with gradient plugin', () => {
       const p = createPigment({
         level: 3,
-        plugins: [plugins.gradientPlugin()]
+        plugins: [plugins.gradientPlugin()],
       });
       expect(p).toBeDefined();
     });
@@ -73,7 +73,7 @@ describe('Pigment Integration Tests', () => {
     it('should work with theme plugin', () => {
       const p = createPigment({
         level: 3,
-        plugins: [plugins.themePlugin({ preset: 'monokai' })]
+        plugins: [plugins.themePlugin({ preset: 'monokai' })],
       });
       expect(p).toBeDefined();
     });
@@ -81,7 +81,7 @@ describe('Pigment Integration Tests', () => {
     it('should work with semantic plugin', () => {
       const p = createPigment({
         level: 3,
-        plugins: [plugins.semanticPlugin()]
+        plugins: [plugins.semanticPlugin()],
       });
       expect(p).toBeDefined();
     });
@@ -89,7 +89,7 @@ describe('Pigment Integration Tests', () => {
     it('should work with box plugin', () => {
       const p = createPigment({
         level: 3,
-        plugins: [plugins.boxPlugin()]
+        plugins: [plugins.boxPlugin()],
       });
       expect(p).toBeDefined();
     });
@@ -97,7 +97,7 @@ describe('Pigment Integration Tests', () => {
     it('should work with template plugin', () => {
       const p = createPigment({
         level: 3,
-        plugins: [plugins.templatePlugin()]
+        plugins: [plugins.templatePlugin()],
       });
       expect(p).toBeDefined();
     });
@@ -110,8 +110,8 @@ describe('Pigment Integration Tests', () => {
           plugins.themePlugin(),
           plugins.semanticPlugin(),
           plugins.boxPlugin(),
-          plugins.templatePlugin()
-        ]
+          plugins.templatePlugin(),
+        ],
       });
       expect(p).toBeDefined();
     });
@@ -133,20 +133,23 @@ describe('Pigment Integration Tests', () => {
 
     it('should chain builder methods', () => {
       const p = createPigment({ level: 3 });
-      const result = p.builder
-        .bold()
-        .italic()
-        .underline()
-        .red()
-        .bgWhite()
-        .paint('Styled');
+      const result = p.builder.bold().italic().underline().red().bgWhite().paint('Styled');
       expect(result).toContain('Styled');
     });
   });
 
   describe('Color methods integration', () => {
     it('should support all basic foreground colors', () => {
-      const colors = ['black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white'] as const;
+      const colors = [
+        'black',
+        'red',
+        'green',
+        'yellow',
+        'blue',
+        'magenta',
+        'cyan',
+        'white',
+      ] as const;
       for (const color of colors) {
         const result = (pigment as any)[color]('test');
         expect(result).toContain('test');
@@ -154,7 +157,16 @@ describe('Pigment Integration Tests', () => {
     });
 
     it('should support all bright foreground colors', () => {
-      const colors = ['blackBright', 'redBright', 'greenBright', 'yellowBright', 'blueBright', 'magentaBright', 'cyanBright', 'whiteBright'] as const;
+      const colors = [
+        'blackBright',
+        'redBright',
+        'greenBright',
+        'yellowBright',
+        'blueBright',
+        'magentaBright',
+        'cyanBright',
+        'whiteBright',
+      ] as const;
       for (const color of colors) {
         const result = (pigment as any)[color]('test');
         expect(result).toContain('test');
@@ -169,7 +181,16 @@ describe('Pigment Integration Tests', () => {
     });
 
     it('should support all background colors', () => {
-      const colors = ['bgBlack', 'bgRed', 'bgGreen', 'bgYellow', 'bgBlue', 'bgMagenta', 'bgCyan', 'bgWhite'] as const;
+      const colors = [
+        'bgBlack',
+        'bgRed',
+        'bgGreen',
+        'bgYellow',
+        'bgBlue',
+        'bgMagenta',
+        'bgCyan',
+        'bgWhite',
+      ] as const;
       for (const color of colors) {
         const result = (pigment as any)[color]('test');
         expect(result).toContain('test');
@@ -177,7 +198,16 @@ describe('Pigment Integration Tests', () => {
     });
 
     it('should support all modifiers', () => {
-      const modifiers = ['bold', 'dim', 'italic', 'underline', 'strikethrough', 'inverse', 'hidden', 'reset'] as const;
+      const modifiers = [
+        'bold',
+        'dim',
+        'italic',
+        'underline',
+        'strikethrough',
+        'inverse',
+        'hidden',
+        'reset',
+      ] as const;
       for (const mod of modifiers) {
         const result = (pigment as any)[mod]('test');
         expect(result).toContain('test');

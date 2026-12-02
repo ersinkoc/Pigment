@@ -95,7 +95,15 @@ export type Pigment = {
 export type ColorInput = string | readonly [number, number, number];
 
 /** Theme color roles used by `themePlugin`. */
-export type ThemeColorType = 'keyword' | 'string' | 'number' | 'comment' | 'error' | 'success' | 'warning' | 'info';
+export type ThemeColorType =
+  | 'keyword'
+  | 'string'
+  | 'number'
+  | 'comment'
+  | 'error'
+  | 'success'
+  | 'warning'
+  | 'info';
 
 /** Options for `pigment.box()` (`boxPlugin`). */
 export type BoxOptions = {
@@ -201,7 +209,7 @@ export interface PigmentEvents {
   'plugin:destroy': { plugin: Plugin<PigmentContext> };
   'context:change': PigmentContext;
   'style:apply': { name: string; text: string };
-  'error': Error;
+  error: Error;
   [key: string]: unknown;
 }
 
@@ -214,7 +222,16 @@ export type StyleFunction = {
   close: string;
 };
 
-export type ThemePreset = 'monokai' | 'dracula' | 'nord' | 'github' | 'vscode' | 'tokyo-night' | 'catppuccin' | 'one-dark' | 'solarized';
+export type ThemePreset =
+  | 'monokai'
+  | 'dracula'
+  | 'nord'
+  | 'github'
+  | 'vscode'
+  | 'tokyo-night'
+  | 'catppuccin'
+  | 'one-dark'
+  | 'solarized';
 
 export type BoxBorder = 'single' | 'double' | 'rounded' | 'bold' | 'classic';
 

@@ -19,8 +19,8 @@ export function modifiersPlugin(): Plugin<PigmentContext> {
     install(kernel) {
       const k = kernel as PigmentKernel;
       k.updateContext({
-        modifiers: ANSI_MODIFIERS
+        modifiers: ANSI_MODIFIERS,
       } as Partial<PigmentContext>);
-    }
+    },
   };
 }

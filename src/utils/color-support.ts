@@ -18,7 +18,7 @@ export function detectColorSupport(overrideLevel?: 0 | 1 | 2 | 3): ColorSupport 
       level,
       hasBasic: level >= 1,
       has256: level >= 2,
-      has16m: level >= 3
+      has16m: level >= 3,
     };
   }
 
@@ -38,7 +38,7 @@ export function detectColorSupport(overrideLevel?: 0 | 1 | 2 | 3): ColorSupport 
       level: 1,
       hasBasic: true,
       has256: false,
-      has16m: false
+      has16m: false,
     };
     return cached.value;
   }
@@ -48,7 +48,7 @@ export function detectColorSupport(overrideLevel?: 0 | 1 | 2 | 3): ColorSupport 
       level: 0,
       hasBasic: false,
       has256: false,
-      has16m: false
+      has16m: false,
     };
     return cached.value;
   }
@@ -73,7 +73,12 @@ export function detectColorSupport(overrideLevel?: 0 | 1 | 2 | 3): ColorSupport 
 
   const term = env.TERM ?? '';
   const colorTerm = (env.COLORTERM ?? '').toLowerCase();
-  if (colorTerm === 'truecolor' || colorTerm === '24bit' || term.includes('truecolor') || term.includes('24bit')) {
+  if (
+    colorTerm === 'truecolor' ||
+    colorTerm === '24bit' ||
+    term.includes('truecolor') ||
+    term.includes('24bit')
+  ) {
     cached.value = toColorSupport(3);
     return cached.value;
   }

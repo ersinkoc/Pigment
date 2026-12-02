@@ -4,3 +4,25 @@ dist
 .DS_Store
 coverage
 *.d.ts
+
+# oxog-standard: source code only
+*.md
+*.mdx
+*.json
+*.jsonc
+*.yml
+*.yaml
+*.html
+*.css
+*.scss
+*.svg
+*.txt
+dist/
+coverage/
+website/
+website-*/
+docs/
+examples/
+**/fixtures/
+test-fixtures/
+.temp_files/
