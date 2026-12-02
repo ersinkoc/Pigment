@@ -19,25 +19,28 @@ function toRgb(color: ColorInput): Rgb | null {
 
 /** Color each character along a gradient from start to end. */
 function paintGradient(text: string, startRgb: Rgb, endRgb: Rgb, steps: number, level: number | undefined): string {
-  if (text.length === 0) {
+  // Code points, not UTF-16 units: an emoji must not be split into lone surrogates.
+  const chars = Array.from(text);
+  if (chars.length === 0) {
     return text;
   }
-  const colors = interpolateColors(startRgb, endRgb, text.length, Math.max(2, steps));
+  const colors = interpolateColors(startRgb, endRgb, chars.length, Math.max(2, steps));
   let result = '';
-  for (let i = 0; i < text.length; i++) {
-    const colorIndex = text.length === 1 ? 0 : Math.floor((i / (text.length - 1)) * (colors.length - 1));
-    // i < text.length and colorIndex < colors.length: both lookups are in bounds
-    result += paintRgb(text[i]!, colors[colorIndex]!, false, level);
+  for (let i = 0; i < chars.length; i++) {
+    const colorIndex = chars.length === 1 ? 0 : Math.floor((i / (chars.length - 1)) * (colors.length - 1));
+    // i < chars.length and colorIndex < colors.length: both lookups are in bounds
+    result += paintRgb(chars[i]!, colors[colorIndex]!, false, level);
   }
   return result;
 }
 
 /** Cycle each character through the rainbow. */
 function paintRainbow(text: string, steps: number, level: number | undefined): string {
-  const colors = generateRainbowColors(text.length, Math.max(1, steps));
+  const chars = Array.from(text);
+  const colors = generateRainbowColors(chars.length, Math.max(1, steps));
   let result = '';
-  for (let i = 0; i < text.length; i++) {
-    result += paintRgb(text[i]!, colors[i % colors.length]!, false, level);
+  for (let i = 0; i < chars.length; i++) {
+    result += paintRgb(chars[i]!, colors[i % colors.length]!, false, level);
   }
   return result;
 }

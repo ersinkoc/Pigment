@@ -203,6 +203,23 @@ Output follows the level of the instance, like chalk:
 
 Standalone stylers (`red`, `compose(...)`) use the detected level.
 
+### Lean Core Entry
+
+`@oxog/pigment/core` exports only the standalone stylers (`red`, `bold`, ...,
+`compose`), color-support detection and the color converters, without the
+plugin kernel behind `createPigment()` (~2.5 KB gzipped instead of ~15 KB). Use
+it in libraries that only need basic colors:
+
+```typescript
+import { red, bold, compose, detectColorSupport } from '@oxog/pigment/core';
+
+console.log(compose(bold, red)('Error!'));
+console.log(red(`Error: ${bold('critical')} issue`)); // nests like pigment.red
+```
+
+The entry keeps its own color-support cache; call `resetColorSupportCache()`
+from `@oxog/pigment/core` after changing `FORCE_COLOR` / `NO_COLOR` at runtime.
+
 ## Plugin System
 
 ### Core Plugins (Always Loaded)
@@ -400,6 +417,7 @@ interface Pigment {
 | TypeScript | >= 5.0 |
 | `dist/index.js` | ~70 KB, ~15 KB gzipped (bundles `@oxog/plugin` and `@oxog/types`) |
 | `dist/plugins/index.js` | ~62 KB, ~14 KB gzipped |
+| `dist/core.js` | ~9.5 KB, ~2.5 KB gzipped (no plugin kernel) |
 | Test Coverage | 100% (enforced) |
 
 ## Dependencies

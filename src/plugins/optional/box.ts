@@ -53,12 +53,15 @@ export function boxPlugin(options?: BoxPluginOptions): Plugin<PigmentContext> {
           throw new StyleError(`Unknown box border: ${String(boxBorder)}`);
         }
         const lines = text.split('\n');
-        const width = Math.max(...lines.map((l) => l.length)) + boxPadding * 2;
+        const widths = lines.map(displayWidth);
+        const contentWidth = Math.max(...widths);
+        const width = contentWidth + boxPadding * 2;
         const pad = ' '.repeat(boxPadding);
 
         const top = `${chars.tl}${chars.h.repeat(width)}${chars.tr}`;
-        const middle = lines.map((line) => {
-          const paddedLine = pad + line.padEnd(width - boxPadding * 2) + pad;
+        const middle = lines.map((line, i) => {
+          // Pad by display width: escape codes take no columns, CJK/emoji take two
+          const paddedLine = pad + line + ' '.repeat(contentWidth - widths[i]!) + pad;
           return `${chars.v}${paddedLine}${chars.v}`;
         });
         const bottom = `${chars.bl}${chars.h.repeat(width)}${chars.br}`;
@@ -82,4 +85,21 @@ export function boxPlugin(options?: BoxPluginOptions): Plugin<PigmentContext> {
       });
     }
   };
+}
+
+// SGR escape codes (colors, modifiers) occupy no terminal columns.
+// eslint-disable-next-line no-control-regex
+const ANSI_SGR = /\x1b\[[0-9;]*m/g;
+// Zero-width: combining marks, variation selectors, zero-width joiner/space.
+const ZERO_WIDTH = /^(?:\p{Mn}|\p{Me}|\p{Variation_Selector}|[\u200b-\u200f])$/u;
+// Double-width: emoji presentation and East Asian wide/fullwidth ranges.
+const WIDE = /^(?:\p{Emoji_Presentation}|[\u1100-\u115f\u2e80-\u303e\u3041-\u33ff\u3400-\u4dbf\u4e00-\u9fff\ua000-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6]|[\u{20000}-\u{3fffd}])$/u;
+
+/** Terminal columns a line occupies. */
+function displayWidth(line: string): number {
+  let width = 0;
+  for (const ch of line.replace(ANSI_SGR, '')) {
+    width += ZERO_WIDTH.test(ch) ? 0 : WIDE.test(ch) ? 2 : 1;
+  }
+  return width;
 }

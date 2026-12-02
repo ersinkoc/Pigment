@@ -8,7 +8,10 @@ import { detectColorSupport } from '../utils/color-support.js';
  * unchanged.
  */
 function applyStyle(text: string, open: string, close: string): string {
-  return detectColorSupport().level === 0 ? text : wrap(text, open, close);
+  if (detectColorSupport().level === 0) return text;
+  // Nested styles: re-open this style where an inner one closes with the same
+  // code, so red('a' + blue('b') + 'c') keeps 'c' red (as pigment.red does).
+  return wrap(text.split(close).join(close + open), open, close);
 }
 
 export const bold: Styler = (text) => applyStyle(text, '\x1b[1m', '\x1b[22m');

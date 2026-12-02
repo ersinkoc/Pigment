@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `@oxog/pigment/core`: a lean entry with the standalone stylers (`red`, `bold`, ..., `compose`), color-support detection and the color converters, without the plugin kernel (~2.5 KB gzipped instead of ~15 KB). Libraries that only need basic colors (such as `@oxog/log`) can import it instead of the root entry and stop bundling a second copy of the kernel. It has no runtime dependencies either.
+
+### Fixed
+- Standalone stylers did not restore the outer style after a nested one: in `red('a' + blue('b') + 'c')` the `c` lost its color (and `bold('a' + dim('b') + 'c')` lost bold). They now re-open the outer style like `pigment.red(...)` does.
+- `gradient()` and `rainbow()` colored each UTF-16 unit, so emoji and other characters outside the BMP were split into broken halves with escape codes between them. They now color whole characters.
+- `box()` measured lines with `String#length`, so styled text (escape codes) made the border too wide and CJK or emoji text misaligned it. Lines are now measured in terminal columns: escape codes count zero, East Asian wide characters and emoji two, combining marks zero.
+
 ## [1.2.0] - 2026-12-02
 
 ### Changed

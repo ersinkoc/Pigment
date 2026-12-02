@@ -36,3 +36,22 @@ test('an ESM instance uses a plugin loaded with require()', async () => {
   const { boxPlugin } = require('@oxog/pigment/plugins');
   assert.equal(createPigment({ level: 0, plugins: [boxPlugin()] }).box('x'), '┌───┐\n│ x │\n└───┘');
 });
+
+for (const [mode, load] of [['ESM', entry => import(entry)], ['CommonJS', async entry => require(entry)]]) {
+  test(`${mode} core entry styles text without the plugin kernel`, async () => {
+    const core = await load('@oxog/pigment/core');
+    assert.equal(typeof core.createPigment, 'undefined');
+    const file = require.resolve('@oxog/pigment/core').replace(/\.cjs$/, mode === 'ESM' ? '.js' : '.cjs');
+    assert.doesNotMatch(readFileSync(file, 'utf8'), /PluginError|createKernel/);
+    core.resetColorSupportCache();
+    const saved = process.env.FORCE_COLOR;
+    process.env.FORCE_COLOR = '1';
+    try {
+      assert.equal(core.red(`a${core.blue('b')}c`), '\u001b[31ma\u001b[34mb\u001b[39m\u001b[31mc\u001b[39m');
+    } finally {
+      if (saved === undefined) delete process.env.FORCE_COLOR;
+      else process.env.FORCE_COLOR = saved;
+      core.resetColorSupportCache();
+    }
+  });
+}

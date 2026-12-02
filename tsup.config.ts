@@ -6,7 +6,7 @@ import { defineConfig } from 'tsup';
 const OXOG = /^@oxog\//;
 
 export default defineConfig({
-  entry: ['src/index.ts', 'src/plugins/index.ts'],
+  entry: { index: 'src/index.ts', 'plugins/index': 'src/plugins/index.ts', core: 'src/core-entry.ts' },
   format: ['esm', 'cjs'],
   dts: { resolve: [OXOG] },
   splitting: false,

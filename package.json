@@ -10,6 +10,9 @@
     "*": {
       "plugins": [
         "./dist/plugins/index.d.ts"
+      ],
+      "core": [
+        "./dist/core.d.ts"
       ]
     }
   },
@@ -35,6 +38,17 @@
         "default": "./dist/plugins/index.cjs"
       },
       "default": "./dist/plugins/index.js"
+    },
+    "./core": {
+      "import": {
+        "types": "./dist/core.d.ts",
+        "default": "./dist/core.js"
+      },
+      "require": {
+        "types": "./dist/core.d.cts",
+        "default": "./dist/core.cjs"
+      },
+      "default": "./dist/core.js"
     },
     "./package.json": "./package.json"
   },
