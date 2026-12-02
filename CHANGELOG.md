@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-02
+
 ### Added
 - `@oxog/pigment/core`: a lean entry with the standalone stylers (`red`, `bold`, ..., `compose`), color-support detection and the color converters, without the plugin kernel (~2.5 KB gzipped instead of ~15 KB). Libraries that only need basic colors (such as `@oxog/log`) can import it instead of the root entry and stop bundling a second copy of the kernel. It has no runtime dependencies either.
 
@@ -157,7 +159,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [npm Package](https://www.npmjs.com/package/@oxog/pigment)
 - [Issue Tracker](https://github.com/ersinkoc/pigment/issues)
 
-[Unreleased]: https://github.com/ersinkoc/pigment/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/ersinkoc/pigment/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/ersinkoc/pigment/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/ersinkoc/pigment/compare/v1.1.1...v1.2.0
 [1.0.2]: https://github.com/ersinkoc/pigment/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/ersinkoc/pigment/compare/v1.0.0...v1.0.1
