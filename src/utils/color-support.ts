@@ -1,7 +1,15 @@
 import type { ColorSupport } from '../types.js';
 import { detectPlatform, hasTTY } from './platform.js';
 
-let cachedColorSupport: ColorSupport | undefined;
+// One cache per process, shared by every bundled copy of this module: the root,
+// `/plugins` and `/core` entry points (ESM and CommonJS) are built separately,
+// and resetColorSupportCache() from any of them must reset what all detected.
+const CACHE_KEY = Symbol.for('@oxog/pigment.color-support');
+type CacheHolder = typeof globalThis & { [CACHE_KEY]?: { value: ColorSupport | undefined } };
+
+function cache(): { value: ColorSupport | undefined } {
+  return ((globalThis as CacheHolder)[CACHE_KEY] ??= { value: undefined });
+}
 
 export function detectColorSupport(overrideLevel?: 0 | 1 | 2 | 3): ColorSupport {
   if (overrideLevel !== undefined) {
@@ -14,8 +22,9 @@ export function detectColorSupport(overrideLevel?: 0 | 1 | 2 | 3): ColorSupport 
     };
   }
 
-  if (cachedColorSupport) {
-    return cachedColorSupport;
+  const cached = cache();
+  if (cached.value) {
+    return cached.value;
   }
 
   const platform = detectPlatform();
@@ -25,57 +34,57 @@ export function detectColorSupport(overrideLevel?: 0 | 1 | 2 | 3): ColorSupport 
     // Modern Chrome/Firefox/Edge support colors but not all do TrueColor
     // Default to level 1 (basic colors) - safer for mobile webviews and older browsers
     // Users can override with FORCE_COLOR or level option if they need more
-    cachedColorSupport = {
+    cached.value = {
       level: 1,
       hasBasic: true,
       has256: false,
       has16m: false
     };
-    return cachedColorSupport;
+    return cached.value;
   }
 
   if (!platform.isNode) {
-    cachedColorSupport = {
+    cached.value = {
       level: 0,
       hasBasic: false,
       has256: false,
       has16m: false
     };
-    return cachedColorSupport;
+    return cached.value;
   }
 
   const env = process.env;
   // FORCE_COLOR wins over NO_COLOR, matching Node.js itself.
   const forced = parseForceColor(env.FORCE_COLOR);
   if (forced !== undefined) {
-    cachedColorSupport = toColorSupport(forced);
-    return cachedColorSupport;
+    cached.value = toColorSupport(forced);
+    return cached.value;
   }
 
   if (env.NO_COLOR) {
-    cachedColorSupport = toColorSupport(0);
-    return cachedColorSupport;
+    cached.value = toColorSupport(0);
+    return cached.value;
   }
 
   if ((!hasTTY() && !env.CI) || env.TERM === 'dumb') {
-    cachedColorSupport = toColorSupport(0);
-    return cachedColorSupport;
+    cached.value = toColorSupport(0);
+    return cached.value;
   }
 
   const term = env.TERM ?? '';
   const colorTerm = (env.COLORTERM ?? '').toLowerCase();
   if (colorTerm === 'truecolor' || colorTerm === '24bit' || term.includes('truecolor') || term.includes('24bit')) {
-    cachedColorSupport = toColorSupport(3);
-    return cachedColorSupport;
+    cached.value = toColorSupport(3);
+    return cached.value;
   }
 
   if (term.includes('256color')) {
-    cachedColorSupport = toColorSupport(2);
-    return cachedColorSupport;
+    cached.value = toColorSupport(2);
+    return cached.value;
   }
 
-  cachedColorSupport = toColorSupport(1);
-  return cachedColorSupport;
+  cached.value = toColorSupport(1);
+  return cached.value;
 }
 
 export function supportsColor(): ColorSupport {
@@ -84,10 +93,11 @@ export function supportsColor(): ColorSupport {
 
 /**
  * Reset the cached color support detection.
- * Useful for testing when environment variables change.
+ * Useful for testing when environment variables change. Resets the cache shared
+ * by the root, `/plugins` and `/core` entry points.
  */
 export function resetColorSupportCache(): void {
-  cachedColorSupport = undefined;
+  cache().value = undefined;
 }
 
 /**

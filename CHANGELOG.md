@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `gradient()` and `rainbow()` colored each code point, so emoji ZWJ sequences (👨‍👩‍👧), skin-tone modifiers and flags (🇹🇷) were split into separately colored pieces. They now color whole graphemes (via `Intl.Segmenter`, with a code-point fallback where it is missing). The `style:gradient` / `style:rainbow` event handlers, which still split emoji into broken UTF-16 halves, do the same.
+- Chained styles that share a close code re-opened in the wrong order inside nested text: in `pigment.red.blue(`a${pigment.green('b')}c`)` the `c` turned red although the chain is blue (the same for `bold.dim` and the builder). Styles that share a close code are now re-opened together, in chain order.
+- `box()` measured width per code point, so an emoji ZWJ sequence (👨‍👩‍👧), a flag (🇹🇷) or a skin-tone emoji (👍🏽) widened the border. Width is now measured per grapheme: these take two columns, combining marks none, and an emoji requested with VS16 (❤️) two.
+- The root, `/plugins` and `/core` entry points (and their ESM and CommonJS builds) each had their own color-support cache, so `resetColorSupportCache()` from `@oxog/pigment` did not reset what `@oxog/pigment/core` had detected. The cache is now shared by all of them; `/core` still contains no plugin kernel.
+
 ## [1.3.0] - 2026-12-02
 
 ### Added

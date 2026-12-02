@@ -55,3 +55,21 @@ for (const [mode, load] of [['ESM', entry => import(entry)], ['CommonJS', async 
     }
   });
 }
+
+test('the root, /plugins and /core entries share one color-support cache', async () => {
+  const root = await import('@oxog/pigment');
+  const core = require('@oxog/pigment/core');
+  const saved = process.env.FORCE_COLOR;
+  try {
+    process.env.FORCE_COLOR = '0';
+    core.resetColorSupportCache();
+    assert.equal(core.detectColorSupport().level, 0);
+    process.env.FORCE_COLOR = '2';
+    root.resetColorSupportCache();
+    assert.equal(core.detectColorSupport().level, 2);
+  } finally {
+    if (saved === undefined) delete process.env.FORCE_COLOR;
+    else process.env.FORCE_COLOR = saved;
+    root.resetColorSupportCache();
+  }
+});

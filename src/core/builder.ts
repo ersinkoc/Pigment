@@ -1,5 +1,6 @@
 import type { PigmentKernel, Style } from '../types.js';
 import { generateModifierCode, generateColorCode, generateAnsi256CodeForLevel, generateRgbCodeForLevel } from './ansi.js';
+import { reopenNested } from './styler.js';
 import { hexToRgb } from '../utils/hex-to-rgb.js';
 import { hslToRgb } from '../utils/hsl-to-rgb.js';
 
@@ -304,15 +305,8 @@ export class BuilderPigment {
     const open = this.styles.map((style) => style.open).join('');
     const close = [...this.styles].reverse().map((style) => style.close).join('');
 
-    // Handle nested styles: replace inner reset codes with outer style reopeners
-    let result = text;
-    for (const style of this.styles) {
-      // Every style has a close code; defensive check.
-      /* v8 ignore else */
-      if (style.close) {
-        result = result.split(style.close).join(style.close + style.open);
-      }
-    }
+    // Nested styles: re-open the chain where inner text closes one of its styles
+    const result = reopenNested(text, this.styles);
 
     return `${open}${result}${close}`;
   }

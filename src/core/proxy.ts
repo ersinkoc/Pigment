@@ -1,6 +1,7 @@
 import type { PigmentKernel, Pigment, Style } from '../types.js';
 import type { Plugin, PigmentContext } from '../types.js';
 import { generateModifierCode, generateColorCode, generateAnsi256CodeForLevel, generateRgbCodeForLevel } from './ansi.js';
+import { reopenNested } from './styler.js';
 import { MODIFIER_NAMES, COLOR_NAMES, BACKGROUND_COLOR_NAMES, EXTENDED_COLOR_METHODS } from '../constants.js';
 import { getPluginApi, getRoot, installPlugin, isPluginApiName, missingPluginApi } from './plugin-api.js';
 
@@ -137,19 +138,8 @@ function applyStyles(text: string, styles: Style[], level: number | undefined): 
   const open = styles.map((style) => style.open).join('');
   const close = [...styles].reverse().map((style) => style.close).join('');
 
-  // Handle nested styles: replace inner reset codes with outer style reopeners
-  // This fixes: red('Hata: ' + blue('Detay') + '!')
-  // Where blue's \x1b[39m would kill red - we replace it with red's open code
-  let result = text;
-  for (const style of styles) {
-    // Every style has a close code; defensive check.
-    /* v8 ignore else */
-    if (style.close) {
-      // Replace the inner close codes with the outer open code
-      // This restores the outer style after inner style ends
-      result = result.split(style.close).join(style.close + style.open);
-    }
-  }
+  // Nested styles: re-open the chain where inner text closes one of its styles
+  const result = reopenNested(text, styles);
 
   return `${open}${result}${close}`;
 }

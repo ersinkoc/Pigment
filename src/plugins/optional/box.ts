@@ -5,6 +5,7 @@ import { paintRgb } from '../../core/ansi.js';
 import { registerPluginApi } from '../../core/plugin-api.js';
 import { hexToRgb } from '../../utils/hex-to-rgb.js';
 import { StyleError } from '../../errors.js';
+import { splitGraphemes } from '../../utils/graphemes.js';
 
 /**
  * Optional plugin that provides box drawing with borders.
@@ -95,11 +96,17 @@ const ZERO_WIDTH = /^(?:\p{Mn}|\p{Me}|\p{Variation_Selector}|[\u200b-\u200f])$/u
 // Double-width: emoji presentation and East Asian wide/fullwidth ranges.
 const WIDE = /^(?:\p{Emoji_Presentation}|[\u1100-\u115f\u2e80-\u303e\u3041-\u33ff\u3400-\u4dbf\u4e00-\u9fff\ua000-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6]|[\u{20000}-\u{3fffd}])$/u;
 
-/** Terminal columns a line occupies. */
+/** Terminal columns a line occupies, measured per grapheme (👨‍👩‍👧, 🇹🇷 and 👍🏽 are 2). */
 function displayWidth(line: string): number {
   let width = 0;
-  for (const ch of line.replace(ANSI_SGR, '')) {
-    width += ZERO_WIDTH.test(ch) ? 0 : WIDE.test(ch) ? 2 : 1;
+  for (const grapheme of splitGraphemes(line.replace(ANSI_SGR, ''))) {
+    // The widest code point decides; zero-width marks and joiners add nothing
+    let columns = 0;
+    for (const ch of grapheme) {
+      if (!ZERO_WIDTH.test(ch)) columns = Math.max(columns, WIDE.test(ch) ? 2 : 1);
+    }
+    // VS16 asks for emoji presentation (❤️), which terminals draw two columns wide
+    width += columns === 1 && grapheme.includes('\ufe0f') ? 2 : columns;
   }
   return width;
 }

@@ -217,8 +217,9 @@ console.log(compose(bold, red)('Error!'));
 console.log(red(`Error: ${bold('critical')} issue`)); // nests like pigment.red
 ```
 
-The entry keeps its own color-support cache; call `resetColorSupportCache()`
-from `@oxog/pigment/core` after changing `FORCE_COLOR` / `NO_COLOR` at runtime.
+The detected color support is cached once per process and shared by all entry
+points, so `resetColorSupportCache()` from `@oxog/pigment` or `@oxog/pigment/core`
+resets it for both.
 
 ## Plugin System
 

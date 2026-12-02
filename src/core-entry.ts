@@ -11,8 +11,8 @@
  * console.log(compose(bold, red)('Error!'));
  * ```
  *
- * This entry keeps its own color-support cache: call its own
- * `resetColorSupportCache()` after changing the environment.
+ * The detected color support is cached once per process for all entry points:
+ * `resetColorSupportCache()` from any of them resets it for all.
  */
 export {
   bold,

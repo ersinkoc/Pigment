@@ -5,6 +5,7 @@ import { hslToRgb } from '../../utils/hsl-to-rgb.js';
 import { paintRgb } from '../../core/ansi.js';
 import { registerPluginApi } from '../../core/plugin-api.js';
 import type { ColorInput } from '../../types.js';
+import { splitGraphemes } from '../../utils/graphemes.js';
 
 type Rgb = { r: number; g: number; b: number };
 
@@ -19,8 +20,8 @@ function toRgb(color: ColorInput): Rgb | null {
 
 /** Color each character along a gradient from start to end. */
 function paintGradient(text: string, startRgb: Rgb, endRgb: Rgb, steps: number, level: number | undefined): string {
-  // Code points, not UTF-16 units: an emoji must not be split into lone surrogates.
-  const chars = Array.from(text);
+  // Graphemes, not UTF-16 units: an emoji must not be split into pieces.
+  const chars = splitGraphemes(text);
   if (chars.length === 0) {
     return text;
   }
@@ -36,7 +37,7 @@ function paintGradient(text: string, startRgb: Rgb, endRgb: Rgb, steps: number, 
 
 /** Cycle each character through the rainbow. */
 function paintRainbow(text: string, steps: number, level: number | undefined): string {
-  const chars = Array.from(text);
+  const chars = splitGraphemes(text);
   const colors = generateRainbowColors(chars.length, Math.max(1, steps));
   let result = '';
   for (let i = 0; i < chars.length; i++) {
@@ -99,17 +100,18 @@ export function gradientPlugin(options?: GradientPluginOptions): Plugin<PigmentC
           return text;
         }
 
-        const colors = interpolateColors(startRgb, endRgb, text.length, gradientSteps);
+        const chars = splitGraphemes(text);
+        const colors = interpolateColors(startRgb, endRgb, chars.length, gradientSteps);
         let result = '';
 
-        for (let i = 0; i < text.length; i++) {
-          const colorIndex = Math.floor((i / (text.length - 1)) * (colors.length - 1));
+        for (let i = 0; i < chars.length; i++) {
+          const colorIndex = Math.floor((i / (chars.length - 1)) * (colors.length - 1));
           const color = colors[colorIndex];
           if (color) {
             const open = `\x1b[38;2;${color.r};${color.g};${color.b}m`;
-            result += `${open}${text[i]}\x1b[39m`;
+            result += `${open}${chars[i]}\x1b[39m`;
           } else {
-            result += text[i];
+            result += chars[i];
           }
         }
 
@@ -119,17 +121,18 @@ export function gradientPlugin(options?: GradientPluginOptions): Plugin<PigmentC
       k.on('style:rainbow', (data) => {
         const { text, steps: rainbowSteps = steps } = data as { text: string; steps?: number };
 
-        const colors = generateRainbowColors(text.length, rainbowSteps);
+        const chars = splitGraphemes(text);
+        const colors = generateRainbowColors(chars.length, rainbowSteps);
         let result = '';
 
-        for (let i = 0; i < text.length; i++) {
+        for (let i = 0; i < chars.length; i++) {
           const colorIndex = i % colors.length;
           const color = colors[colorIndex];
           if (color) {
             const open = `\x1b[38;2;${color.r};${color.g};${color.b}m`;
-            result += `${open}${text[i]}\x1b[39m`;
+            result += `${open}${chars[i]}\x1b[39m`;
           } else {
-            result += text[i];
+            result += chars[i];
           }
         }
 
