@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-02
+
 ### Changed
 - No runtime dependencies: `@oxog/plugin` and `@oxog/types` are bundled into the build, JavaScript and type declarations alike, so installing `@oxog/pigment` installs nothing else. The public API and its types are unchanged; `createKernel`, `MaybePromise` and `Unsubscribe` are still exported, now from Pigment's own declarations. Errors thrown by the bundled kernel are instances of a bundled copy of `PluginError`, so `instanceof` against `PluginError` imported from `@oxog/types` is false for them (check `error.name === 'PluginError'` or `error.code === 'PLUGIN_ERROR'`). Because `PigmentKernel` is now Pigment's own copy of the kernel class, a kernel created with `createKernel` from `@oxog/plugin` no longer type-checks as a `PigmentKernel`; use `createKernel` from `@oxog/pigment` for that.
 - `engines.node` is `>=18` (was `>=18.0.0`, same range).
@@ -147,7 +149,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [npm Package](https://www.npmjs.com/package/@oxog/pigment)
 - [Issue Tracker](https://github.com/ersinkoc/pigment/issues)
 
-[Unreleased]: https://github.com/ersinkoc/pigment/compare/v1.0.2...HEAD
+[Unreleased]: https://github.com/ersinkoc/pigment/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/ersinkoc/pigment/compare/v1.1.1...v1.2.0
 [1.0.2]: https://github.com/ersinkoc/pigment/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/ersinkoc/pigment/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/ersinkoc/pigment/releases/tag/v1.0.0
