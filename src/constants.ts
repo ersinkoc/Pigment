@@ -58,15 +58,18 @@ export const ANSI_BACKGROUND_BRIGHT_COLORS = {
 export const ANSI_RESET = '\x1b[0m';
 
 export const THEME_PRESETS: Record<ThemePreset, ThemePresetColors> = {
+  // Monokai (Wimer Hazenberg): pink #F92672 (keywords, also used for errors),
+  // yellow #E6DB74 (strings), purple #AE81FF (numbers), comment #75715E,
+  // green #A6E22E, orange #FD971F, cyan #66D9EF.
   monokai: {
-    keyword: '#ff79c6',
-    string: '#f1fa8c',
-    number: '#bd93f9',
-    comment: '#6272a4',
-    error: '#ff5555',
-    success: '#50fa7b',
-    warning: '#ffb86c',
-    info: '#8be9fd',
+    keyword: '#f92672',
+    string: '#e6db74',
+    number: '#ae81ff',
+    comment: '#75715e',
+    error: '#f92672',
+    success: '#a6e22e',
+    warning: '#fd971f',
+    info: '#66d9ef',
   },
   dracula: {
     keyword: '#ff79c6',

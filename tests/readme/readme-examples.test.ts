@@ -24,11 +24,11 @@ import chalk, {
   createKernel,
   supportsColor,
   resetColorSupportCache,
+  PluginError,
 } from '../../src/index';
 import * as rootEntry from '../../src/index';
 import * as pluginsEntry from '../../src/plugins/index';
 import * as coreEntry from '../../src/core-entry';
-import { PluginError } from '../../src/errors';
 import {
   gradientPlugin,
   themePlugin,
@@ -241,7 +241,7 @@ describe('README examples', () => {
     pigment.bgHsl(210, 100, 50)('Blue background');
     // README:end
     expect(pigment.hsl(30, 100, 50)('Orange text')).toBe('\x1b[38;2;255;128;0mOrange text\x1b[39m');
-    expect(pigment.bgHsl(210, 100, 50)('x')).toMatch(/^\x1b\[48;2;0;12[78];255mx\x1b\[49m$/);
+    expect(pigment.bgHsl(210, 100, 50)('x')).toBe('\x1b[48;2;0;128;255mx\x1b[49m'); // CSS: rgb(0 128 255)
   });
 
   it('Environment Detection', () => {
@@ -516,6 +516,7 @@ describe('README API listings', () => {
     const members = [...listing.matchAll(/^ {2}(\w+)[:(]/gm)].map((m) => m[1] as string);
     expect(members.length).toBeGreaterThan(10);
     for (const name of members) {
+      expect(name in pigment, name).toBe(true);
       expect((pigment as unknown as Record<string, unknown>)[name], name).toBeDefined();
     }
     expect(typeof pigment).toBe('function');

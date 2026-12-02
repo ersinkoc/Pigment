@@ -7,4 +7,5 @@ const plugin = plugins.baseColorsPlugin();
 const instance: core.PigmentInstance = core.createPigment().use(plugins.boxPlugin());
 const boxed: string = instance.box('x');
 const leanText: string = lean.compose(lean.bold, lean.red)('x');
-export = { pigment, plugin, boxed, leanText };
+const isPluginError = (error: unknown): boolean => error instanceof core.PluginError;
+export = { pigment, plugin, boxed, leanText, isPluginError };

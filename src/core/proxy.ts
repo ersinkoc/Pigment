@@ -23,6 +23,18 @@ import {
 
 const proxyCache = new WeakMap<object, Pigment>();
 
+/** Every name the `get` trap answers for any instance (`in` reports these). */
+const INSTANCE_NAMES: ReadonlySet<string> = new Set<string>([
+  'level',
+  'supportsColor',
+  'visible',
+  'use',
+  ...MODIFIER_NAMES,
+  ...COLOR_NAMES,
+  ...BACKGROUND_COLOR_NAMES,
+  ...EXTENDED_COLOR_METHODS,
+]);
+
 /**
  * Creates a Proxy-based Pigment instance for chainable API.
  *
@@ -130,6 +142,16 @@ export function createProxyPigment(kernel: PigmentKernel, styles: Style[] = []):
       }
 
       return Reflect.get(target, prop);
+    },
+
+    // `'red' in pigment`: true for what `get` provides, and for a plugin method
+    // once its plugin is installed.
+    has(target: Pigment, prop: string | symbol): boolean {
+      if (typeof prop === 'string') {
+        if (INSTANCE_NAMES.has(prop)) return true;
+        if (isPluginApiName(prop)) return getPluginApi(kernel, prop) !== undefined;
+      }
+      return Reflect.has(target, prop);
     },
 
     apply(_target: Pigment, _thisArg: unknown, argArray: unknown[]): unknown {

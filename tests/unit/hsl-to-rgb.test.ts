@@ -59,6 +59,15 @@ describe('HSL to RGB Conversion', () => {
       expect(result.b).toBe(0);
     });
 
+    it('should treat hue as an angle: any multiple of 360 away is the same color', () => {
+      const expected = { r: 0, g: 128, b: 255 };
+      expect(hslToRgb(210, 100, 50)).toEqual(expected);
+      expect(hslToRgb(570, 100, 50)).toEqual(expected);
+      expect(hslToRgb(930, 100, 50)).toEqual(expected);
+      expect(hslToRgb(-150, 100, 50)).toEqual(expected);
+      expect(hslToRgb(-510, 100, 50)).toEqual(expected);
+    });
+
     it('should handle full hue spectrum', () => {
       const colors = [
         hslToRgb(0, 100, 50),

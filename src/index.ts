@@ -92,6 +92,7 @@ import { hexToRgb, validateHex } from './utils/hex-to-rgb.js';
 import { hslToRgb } from './utils/hsl-to-rgb.js';
 import { rgbToAnsi256 } from './utils/rgb-to-ansi256.js';
 import * as plugins from './plugins/index.js';
+import { PigmentError, PluginError } from './errors.js';
 
 const pigment = createPigmentInternal();
 Object.assign(pigment, {
@@ -192,6 +193,9 @@ export {
 };
 
 export { plugins };
+
+// Thrown when a plugin method is used without its plugin (`PluginError`), and the base class
+export { PigmentError, PluginError };
 
 export {
   detectColorSupport,

@@ -250,7 +250,7 @@ environmentPlugin
 Optional plugins add methods to an instance. Pass them to `createPigment({ plugins })` or
 add them later with `pigment.use(plugin)` (returns the instance). Their output follows the
 instance's color level. Calling a method whose plugin is not installed throws a
-`PluginError` naming the plugin.
+`PluginError` (exported from `@oxog/pigment`) naming the plugin.
 
 #### Gradient Plugin
 

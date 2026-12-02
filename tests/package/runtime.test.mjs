@@ -71,6 +71,21 @@ for (const [mode, load] of [
   });
 }
 
+test('a PluginError from any entry or build is instanceof the root export', async () => {
+  const esm = await import('@oxog/pigment');
+  const cjs = require('@oxog/pigment');
+  assert.equal(esm.PluginError, cjs.PluginError);
+  for (const { pigmentPlugin } of [
+    await import('@oxog/pigment/plugins'),
+    require('@oxog/pigment/plugins'),
+  ]) {
+    const kernel = esm.createKernel();
+    kernel.use(pigmentPlugin());
+    assert.throws(() => kernel.pigment.box('x'), esm.PluginError);
+    assert.throws(() => kernel.pigment.box('x'), esm.PigmentError);
+  }
+});
+
 test('the root, /plugins and /core entries share one color-support cache', async () => {
   const root = await import('@oxog/pigment');
   const core = require('@oxog/pigment/core');

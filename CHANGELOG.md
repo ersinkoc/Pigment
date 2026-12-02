@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `PluginError` (thrown when a plugin method is used without its plugin) and its base class `PigmentError` are exported from `@oxog/pigment`, so callers can test for them with `instanceof`. Each error class is now one class per process, shared by the root, `/plugins` and `/core` entries and by the ESM and CommonJS builds, so an error thrown by an instance from `/plugins` (such as `kernel.pigment` from `pigmentPlugin()`) is `instanceof` the root export too. `/core` still bundles only the classes it uses.
+- `'name' in pigment` is `true` for everything an instance provides (`level`, `supportsColor`, modifiers, colors, `ansi256`/`rgb`/`hex`/`hsl` and their `bg` forms, `visible`, `use`), and for a plugin method once its plugin is installed. It was `false` although the methods worked.
+
+### Fixed
+- The `monokai` theme preset was a copy of `dracula`. It now uses the Monokai palette: keywords and errors `#f92672`, strings `#e6db74`, numbers `#ae81ff`, comments `#75715e`, success `#a6e22e`, warnings `#fd971f`, info `#66d9ef`.
+- `hsl()`, `bgHsl()` and `hslToRgb()` gave 127 where CSS gives 128 for an exact half: `hsl(210, 100, 50)` was `rgb(0, 127, 255)` instead of `rgb(0, 128, 255)`, and the CSS named colors olive, teal and purple came out as `#7f8000`, `#007f80` and `#80007f`. The conversion now uses the CSS Color 4 algorithm and matches what browsers compute. A hue more than one turn away (such as `930` or `-510`) is also reduced to the same angle.
+
 ### Documentation
 - README examples now compile when copied on their own: the Theme, Semantic, Box and Template plugin examples import `createPigment`, the Template example declares the `name` and `count` it interpolates, and the `createPigment` API reference installs a real plugin (`boxPlugin()`) instead of an undefined `plugin`. Every README example is now run by `tests/readme/readme-examples.test.ts`, which fails when a README block changes without the test.
 
