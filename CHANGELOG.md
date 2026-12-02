@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-02
+
 ### Added
 - `PluginError` (thrown when a plugin method is used without its plugin) and its base class `PigmentError` are exported from `@oxog/pigment`, so callers can test for them with `instanceof`. Each error class is now one class per process, shared by the root, `/plugins` and `/core` entries and by the ESM and CommonJS builds, so an error thrown by an instance from `/plugins` (such as `kernel.pigment` from `pigmentPlugin()`) is `instanceof` the root export too. `/core` still bundles only the classes it uses.
 - `'name' in pigment` is `true` for everything an instance provides (`level`, `supportsColor`, modifiers, colors, `ansi256`/`rgb`/`hex`/`hsl` and their `bg` forms, `visible`, `use`), and for a plugin method once its plugin is installed. It was `false` although the methods worked.
@@ -178,7 +180,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [npm Package](https://www.npmjs.com/package/@oxog/pigment)
 - [Issue Tracker](https://github.com/ersinkoc/pigment/issues)
 
-[Unreleased]: https://github.com/ersinkoc/pigment/compare/v1.3.1...HEAD
+[Unreleased]: https://github.com/ersinkoc/pigment/compare/v1.3.2...HEAD
+[1.3.2]: https://github.com/ersinkoc/pigment/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/ersinkoc/pigment/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/ersinkoc/pigment/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/ersinkoc/pigment/compare/v1.1.1...v1.2.0
