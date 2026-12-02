@@ -271,6 +271,7 @@ pigment.rainbow('Rainbow text');
 #### Theme Plugin
 
 ```typescript
+import { createPigment } from '@oxog/pigment';
 import { themePlugin } from '@oxog/pigment/plugins';
 
 const pigment = createPigment({ plugins: [themePlugin({ preset: 'monokai' })] });
@@ -290,6 +291,7 @@ pigment.theme.info('Note');
 #### Semantic Plugin
 
 ```typescript
+import { createPigment } from '@oxog/pigment';
 import { semanticPlugin } from '@oxog/pigment/plugins';
 
 const pigment = createPigment({ plugins: [semanticPlugin()] });
@@ -307,6 +309,7 @@ semanticPlugin({ success: '#00FF00', error: '#FF0000', warning: '#FFAA00', info:
 #### Box Plugin
 
 ```typescript
+import { createPigment } from '@oxog/pigment';
 import { boxPlugin } from '@oxog/pigment/plugins';
 
 const pigment = createPigment({ plugins: [boxPlugin()] });
@@ -327,9 +330,12 @@ pigment.box('Error!', { border: 'double', padding: 0, bgColor: '#300000' });
 #### Template Plugin
 
 ```typescript
+import { createPigment } from '@oxog/pigment';
 import { templatePlugin } from '@oxog/pigment/plugins';
 
 const pigment = createPigment({ plugins: [templatePlugin()] });
+const name = 'api';
+const count = 3;
 
 // {style text} blocks, style chains with dots; blocks nest
 console.log(pigment.template`{red Error:} {bold ${name}} has {yellow ${count}} issues`);
@@ -341,11 +347,10 @@ Interpolated values are inserted as-is and never parsed as blocks.
 ### Ecosystem Plugin
 
 ```typescript
+import { createKernel } from '@oxog/pigment';
 import { pigmentPlugin } from '@oxog/pigment/plugins';
 
 // On any @oxog/plugin kernel: adds kernel.pigment (a pigment instance)
-import { createKernel } from '@oxog/pigment';
-
 const kernel = createKernel();
 kernel.use(pigmentPlugin({ theme: 'monokai', level: 3 }));
 ```
@@ -356,6 +361,7 @@ kernel.use(pigmentPlugin({ theme: 'monokai', level: 3 }));
 
 ```typescript
 import { createPigment } from '@oxog/pigment';
+import { boxPlugin } from '@oxog/pigment/plugins';
 
 const pigment = createPigment({
   level: 3,              // Color level 0-3 (default: detected)
@@ -366,7 +372,7 @@ const pigment = createPigment({
 
 pigment.level;           // 0-3
 pigment.builder;         // new BuilderPigment on every access
-pigment.use(plugin);     // install a plugin, returns the instance
+pigment.use(boxPlugin()); // install a plugin, returns the instance
 ```
 
 ### Type Definitions

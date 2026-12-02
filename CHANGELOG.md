@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+- README examples now compile when copied on their own: the Theme, Semantic, Box and Template plugin examples import `createPigment`, the Template example declares the `name` and `count` it interpolates, and the `createPigment` API reference installs a real plugin (`boxPlugin()`) instead of an undefined `plugin`. Every README example is now run by `tests/readme/readme-examples.test.ts`, which fails when a README block changes without the test.
+
 ## [1.3.1] - 2026-12-02
 
 ### Fixed
