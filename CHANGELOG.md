@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.3] - 2026-12-03
+
 ### Fixed
 - `rgb()`/`bgRgb()` (and `hsl()`) and `ansi256()`/`bgAnsi256()` now throw a `StyleError` for `NaN`, as they already did for out-of-range values; before, they wrote a malformed escape such as `\x1b[38;2;NaN;0;0m`. Fractional RGB channels (`pigment.rgb(255 * 0.3, 0, 0)`) are rounded at level 3 instead of being written as `38;2;76.5;0;0`, which terminals do not parse.
 
@@ -183,7 +185,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [npm Package](https://www.npmjs.com/package/@oxog/pigment)
 - [Issue Tracker](https://github.com/ersinkoc/pigment/issues)
 
-[Unreleased]: https://github.com/ersinkoc/pigment/compare/v1.3.2...HEAD
+[Unreleased]: https://github.com/ersinkoc/pigment/compare/v1.3.3...HEAD
+[1.3.3]: https://github.com/ersinkoc/pigment/compare/v1.3.2...v1.3.3
 [1.3.2]: https://github.com/ersinkoc/pigment/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/ersinkoc/pigment/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/ersinkoc/pigment/compare/v1.2.0...v1.3.0
