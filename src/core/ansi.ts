@@ -65,7 +65,8 @@ export function generateColorCode(name: string, background = false): Style {
 }
 
 export function generateAnsi256Code(code: number, background = false): Style {
-  if (code < 0 || code > 255) {
+  // Written as `!(in range)` so NaN is rejected too.
+  if (!(code >= 0 && code <= 255)) {
     throw new StyleError(`ANSI 256 code must be between 0 and 255, got ${code}`);
   }
 
@@ -83,7 +84,8 @@ export function generateAnsi256Code(code: number, background = false): Style {
 }
 
 export function generateRgbCode(r: number, g: number, b: number, background = false): Style {
-  if (r < 0 || r > 255 || g < 0 || g > 255 || b < 0 || b > 255) {
+  // Written as `!(in range)` so NaN is rejected too.
+  if (!(r >= 0 && r <= 255 && g >= 0 && g <= 255 && b >= 0 && b <= 255)) {
     throw new StyleError(`RGB values must be between 0 and 255, got (${r}, ${g}, ${b})`);
   }
 
@@ -93,7 +95,8 @@ export function generateRgbCode(r: number, g: number, b: number, background = fa
   return {
     name: `rgb(${r}, ${g}, ${b})`,
     code: -1,
-    open: `\x1b[${prefix};2;${r};${g};${b}m`,
+    // SGR parameters are integers: a fractional channel would make the sequence malformed.
+    open: `\x1b[${prefix};2;${Math.round(r)};${Math.round(g)};${Math.round(b)}m`,
     close: `\x1b[${closeCode}m`,
     type: 'color',
     background,

@@ -140,4 +140,16 @@ describe('ANSI Code Generation', () => {
       expect(result).toBe('\x1b[0m');
     });
   });
+
+  describe('malformed SGR parameters', () => {
+    it('rejects NaN channels and codes like out-of-range ones', () => {
+      expect(() => generateRgbCode(NaN, 0, 0)).toThrow(StyleError);
+      expect(() => generateRgbCode(0, 0, NaN, true)).toThrow(StyleError);
+      expect(() => generateAnsi256Code(NaN)).toThrow(StyleError);
+    });
+
+    it('rounds fractional RGB channels to integer SGR parameters', () => {
+      expect(generateRgbCode(255 * 0.3, 0.4, 254.6).open).toBe('\x1b[38;2;77;0;255m');
+    });
+  });
 });

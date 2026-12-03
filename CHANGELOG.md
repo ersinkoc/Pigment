@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `rgb()`/`bgRgb()` (and `hsl()`) and `ansi256()`/`bgAnsi256()` now throw a `StyleError` for `NaN`, as they already did for out-of-range values; before, they wrote a malformed escape such as `\x1b[38;2;NaN;0;0m`. Fractional RGB channels (`pigment.rgb(255 * 0.3, 0, 0)`) are rounded at level 3 instead of being written as `38;2;76.5;0;0`, which terminals do not parse.
+
 ## [1.3.2] - 2026-12-02
 
 ### Added
