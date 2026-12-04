@@ -64,11 +64,13 @@ export function generateColorCode(name: string, background = false): Style {
   };
 }
 
-export function generateAnsi256Code(code: number, background = false): Style {
+export function generateAnsi256Code(value: number, background = false): Style {
   // Written as `!(in range)` so NaN is rejected too.
-  if (!(code >= 0 && code <= 255)) {
-    throw new StyleError(`ANSI 256 code must be between 0 and 255, got ${code}`);
+  if (!(value >= 0 && value <= 255)) {
+    throw new StyleError(`ANSI 256 code must be between 0 and 255, got ${value}`);
   }
+  // A fractional index is rounded, like rgb() channels: SGR parameters are integers
+  const code = Math.round(value);
 
   const prefix = background ? 48 : 38;
   const closeCode = background ? 49 : 39;
@@ -180,7 +182,7 @@ export function generateAnsi256CodeForLevel(
   if (effectiveLevel(level) >= 2) {
     return style;
   }
-  return ansi16Style(style.name, code, background);
+  return ansi16Style(style.name, style.code, background);
 }
 
 /**

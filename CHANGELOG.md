@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `ansi256()`/`bgAnsi256()` round a fractional palette index, as `rgb()` already rounds its channels. Before, `pigment.ansi256(1.5)` wrote `\x1b[38;5;1.5m`, and at the 16-color level `\x1b[31.5m`; terminals parse neither.
+
 ## [1.3.3] - 2026-12-03
 
 ### Fixed

@@ -27,11 +27,12 @@ export function ansi256Plugin(): Plugin<PigmentContext> {
       } as Partial<PigmentContext>);
 
       k.on('color:ansi256', (data) => {
-        const { code, background } = data as { code: number; background: boolean };
-        if (code < 0 || code > 255) {
-          k.emit('error', new Error(`ANSI 256 code must be between 0 and 255, got ${code}`));
+        const { code: value, background } = data as { code: number; background: boolean };
+        if (!(value >= 0 && value <= 255)) {
+          k.emit('error', new Error(`ANSI 256 code must be between 0 and 255, got ${value}`));
           return;
         }
+        const code = Math.round(value);
 
         const prefix = background ? 48 : 38;
         const closeCode = background ? 49 : 39;
