@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.5] - 2026-12-04
+
 ### Fixed
 - Theme presets and box borders are looked up by their own names only. `themePlugin({ preset: 'constructor' })` (or `'toString'`, `'__proto__'`) was accepted and every `pigment.theme.*` call then threw `Unknown theme color type`; it now throws `Unknown theme preset` when the plugin is created. `pigmentPlugin({ theme })` with such a name falls back to monokai as it does for other unknown names, and `pigment.box(text, { border: 'constructor' })` throws `StyleError: Unknown box border` instead of a `TypeError`.
 
@@ -193,7 +195,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [npm Package](https://www.npmjs.com/package/@oxog/pigment)
 - [Issue Tracker](https://github.com/ersinkoc/pigment/issues)
 
-[Unreleased]: https://github.com/ersinkoc/pigment/compare/v1.3.4...HEAD
+[Unreleased]: https://github.com/ersinkoc/pigment/compare/v1.3.5...HEAD
+[1.3.5]: https://github.com/ersinkoc/pigment/compare/v1.3.4...v1.3.5
 [1.3.4]: https://github.com/ersinkoc/pigment/compare/v1.3.3...v1.3.4
 [1.3.3]: https://github.com/ersinkoc/pigment/compare/v1.3.2...v1.3.3
 [1.3.2]: https://github.com/ersinkoc/pigment/compare/v1.3.1...v1.3.2
