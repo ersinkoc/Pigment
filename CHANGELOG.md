@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- A plugin `onInit` hook that threw or rejected (it runs on the next microtask after `createPigment({ plugins })` / `use()`) was silently ignored, even when the plugin had an `onError` hook. The error now goes to the plugin's `onError`, or to `console.error` (prefix `[@oxog/pigment]`) when it has none; the instance keeps working.
+
 ## [1.3.5] - 2026-12-04
 
 ### Fixed

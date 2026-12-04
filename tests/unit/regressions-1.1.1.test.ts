@@ -207,6 +207,7 @@ describe('optional plugins are usable (1.1.1)', () => {
   });
 
   it('runs onInit hooks of plugins added at creation or with use(), isolating failures', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const calls: string[] = [];
     const p = createPigment({
       level: 1,
@@ -220,10 +221,50 @@ describe('optional plugins are usable (1.1.1)', () => {
       onInit: () => Promise.reject(new Error('isolated')),
     });
     p.use({ name: 'd', version: '1.0.0', install() {} });
-    await Promise.resolve();
-    await Promise.resolve();
+    await new Promise((resolve) => setImmediate(resolve));
     expect(calls).toEqual(['a', 'b']);
     expect(p.red('x')).toBe(`${ESC}31mx${ESC}39m`);
+    // Reported, not dropped (the plugin has no onError)
+    expect(consoleError).toHaveBeenCalledWith(
+      '[@oxog/pigment] onInit of plugin "c" failed:',
+      expect.objectContaining({ message: 'isolated' })
+    );
+    consoleError.mockRestore();
+  });
+
+  it("passes a failing onInit to the plugin's onError", async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const handled: Error[] = [];
+    const p = createPigment({ level: 1 });
+    p.use({
+      name: 'e',
+      version: '1.0.0',
+      install() {},
+      onInit: () => {
+        throw new Error('init failed');
+      },
+      onError: (error) => void handled.push(error),
+    });
+    p.use({
+      name: 'f',
+      version: '1.0.0',
+      install() {},
+      onInit: () => {
+        // eslint-disable-next-line @typescript-eslint/only-throw-error -- a non-Error value is wrapped
+        throw 'not an error';
+      },
+      onError: () => {
+        throw new Error('onError failed');
+      },
+    });
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(handled).toEqual([new Error('init failed')]);
+    expect(consoleError).toHaveBeenCalledTimes(1);
+    expect(consoleError).toHaveBeenCalledWith(
+      '[@oxog/pigment] onError of plugin "f" threw:',
+      expect.objectContaining({ message: 'onError failed' })
+    );
+    consoleError.mockRestore();
   });
 
   it('respect the instance level', () => {

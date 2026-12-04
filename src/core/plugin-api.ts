@@ -103,16 +103,28 @@ export function missingPluginApi(name: PluginApiName): unknown {
  * Instances never call `kernel.init()`: it is asynchronous, and while it runs
  * the kernel refuses new plugins, so `createPigment().use(plugin)` right after
  * creation would throw. `onInit` hooks run on the next microtask instead, the
- * same timing `init()` gave them; errors are isolated like the kernel's
- * default error strategy.
+ * same timing `init()` gave them. A failing `onInit` does not break the
+ * instance: nobody awaits it, so the error goes to the plugin's `onError`, or
+ * to `console.error` when it has none (or when `onError` itself throws).
  */
 export function installPlugin(kernel: PigmentKernel, plugin: Plugin<PigmentContext>): void {
   kernel.use(plugin);
   if (plugin.onInit) {
     Promise.resolve()
       .then(() => plugin.onInit?.(kernel.getContext()))
-      .catch(() => {
-        // Isolated: a failing onInit does not break the instance.
-      });
+      .catch((error: unknown) => reportInitError(plugin, error));
+  }
+}
+
+function reportInitError(plugin: Plugin<PigmentContext>, error: unknown): void {
+  const err = error instanceof Error ? error : new Error(String(error));
+  if (!plugin.onError) {
+    console.error(`[@oxog/pigment] onInit of plugin "${plugin.name}" failed:`, err);
+    return;
+  }
+  try {
+    plugin.onError(err);
+  } catch (onErrorFailure) {
+    console.error(`[@oxog/pigment] onError of plugin "${plugin.name}" threw:`, onErrorFailure);
   }
 }

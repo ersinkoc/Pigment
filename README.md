@@ -252,6 +252,11 @@ add them later with `pigment.use(plugin)` (returns the instance). Their output f
 instance's color level. Calling a method whose plugin is not installed throws a
 `PluginError` (exported from `@oxog/pigment`) naming the plugin.
 
+Errors thrown by your plugins: an `install()` that throws throws from `createPigment()` / `use()`.
+An `onInit` hook runs on the next microtask; if it throws or rejects, the error goes to the
+plugin's `onError`, or to `console.error` (prefix `[@oxog/pigment]`) when it has none, and the
+instance keeps working.
+
 #### Gradient Plugin
 
 ```typescript
