@@ -1,6 +1,6 @@
 import type { Plugin, PigmentPluginOptions, ThemePreset } from '../../types.js';
 import type { KernelInstance } from '@oxog/plugin';
-import { THEME_PRESETS } from '../../constants.js';
+import { THEME_PRESETS, ownEntry } from '../../constants.js';
 import { hexToRgb } from '../../utils/hex-to-rgb.js';
 import { createPigment } from '../../core/factory.js';
 
@@ -32,7 +32,7 @@ export function pigmentPlugin<TContext = unknown>(
 
     install(kernel) {
       const k = kernel as unknown as KernelInstance<TContext, Record<string, unknown>>;
-      const themeColors = THEME_PRESETS[theme] ?? THEME_PRESETS.monokai;
+      const themeColors = ownEntry(THEME_PRESETS, theme) ?? THEME_PRESETS.monokai;
 
       // Create a pigment instance for the ecosystem
       const pigment = createPigment({ level });
@@ -74,7 +74,7 @@ export function pigmentPlugin<TContext = unknown>(
           preset?: ThemePreset;
         };
         const activeTheme = presetOverride
-          ? (THEME_PRESETS[presetOverride] ?? themeColors)
+          ? (ownEntry(THEME_PRESETS, presetOverride) ?? themeColors)
           : themeColors;
 
         if (type && activeTheme[type as keyof typeof activeTheme]) {

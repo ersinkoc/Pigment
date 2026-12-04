@@ -57,6 +57,14 @@ export const ANSI_BACKGROUND_BRIGHT_COLORS = {
 
 export const ANSI_RESET = '\x1b[0m';
 
+/**
+ * Look up a named entry (theme preset, box border) by own property only, so
+ * names such as "constructor", "toString" or "__proto__" are unknown names.
+ */
+export function ownEntry<T>(table: Readonly<Record<string, T>>, name: string): T | undefined {
+  return Object.prototype.hasOwnProperty.call(table, name) ? table[name] : undefined;
+}
+
 export const THEME_PRESETS: Record<ThemePreset, ThemePresetColors> = {
   // Monokai (Wimer Hazenberg): pink #F92672 (keywords, also used for errors),
   // yellow #E6DB74 (strings), purple #AE81FF (numbers), comment #75715E,

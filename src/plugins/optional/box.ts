@@ -1,5 +1,5 @@
 import type { Plugin, BoxPluginOptions, PigmentContext, PigmentKernel } from '../../types.js';
-import { BOX_BORDERS } from '../../constants.js';
+import { BOX_BORDERS, ownEntry } from '../../constants.js';
 import type { BoxOptions } from '../../types.js';
 import { paintRgb } from '../../core/ansi.js';
 import { registerPluginApi } from '../../core/plugin-api.js';
@@ -49,7 +49,7 @@ export function boxPlugin(options?: BoxPluginOptions): Plugin<PigmentContext> {
 
       const draw = (text: string, opts: BoxOptions = {}): string => {
         const { border: boxBorder = border, padding: boxPadding = padding, bgColor } = opts;
-        const chars = BOX_BORDERS[boxBorder];
+        const chars = ownEntry(BOX_BORDERS, boxBorder);
         if (!chars) {
           throw new StyleError(`Unknown box border: ${String(boxBorder)}`);
         }

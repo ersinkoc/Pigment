@@ -5,7 +5,7 @@ import type {
   PigmentContext,
   PigmentKernel,
 } from '../../types.js';
-import { THEME_PRESETS } from '../../constants.js';
+import { THEME_PRESETS, ownEntry } from '../../constants.js';
 import { paintRgb } from '../../core/ansi.js';
 import { registerPluginApi } from '../../core/plugin-api.js';
 import { hexToRgb } from '../../utils/hex-to-rgb.js';
@@ -44,7 +44,7 @@ const THEME_COLOR_TYPES: readonly ThemeColorType[] = [
 export function themePlugin(options?: ThemePluginOptions): Plugin<PigmentContext> {
   const preset = options?.preset ?? 'monokai';
   const custom = options?.custom ?? {};
-  const theme = Object.keys(custom).length > 0 ? { ...custom } : THEME_PRESETS[preset];
+  const theme = Object.keys(custom).length > 0 ? { ...custom } : ownEntry(THEME_PRESETS, preset);
 
   if (!theme) {
     throw new Error(`Unknown theme preset: ${preset}`);
